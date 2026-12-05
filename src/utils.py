@@ -544,15 +544,15 @@ def apply_plot_style():
         'COL_REF':  '#999999',  # reference / baseline / "all units" / unity line
         'COL_FIT':  '#1B5E20',  # model fit / regression line / peak-floor annotation
 
-        # --- stimulus type (part8) ---
+        # --- stimulus type (part6) ---
         'COL_GR':   '#e9c716',  # gratings (natural scenes == COL_DATA)
 
-        # --- cell type (part5, part6 E/I model) ---
+        # --- cell type (part4; also the removed E/I model) ---
         'COL_RSU':    "#D03252",  # RSU / excitatory-like
         'COL_FSU':    "#1ba8b5",  # FSU / inhibitory-like (waveform-classified)
         'COL_FSU_PV': "#8cc5e3",  # FSU optotagged PV+ validation (darker tint of COL_FSU)
 
-        # --- brain area (part9) ---
+        # --- brain area (part7) ---
         'AREA_COLORS': {
             'VISp':  '#0072B2',  # == COL_DATA, kept consistent
             'VISl':  '#2CA02C',
@@ -566,23 +566,23 @@ def apply_plot_style():
         },
 
         # --- one-off accents, each a distinct quantity used in exactly one notebook ---
-        'COL_DIM':  '#B39DDB',  # dimensionality (part4)
-        'COL_REI':  '#661100',  # r_EI parameter (part6)
-        'COL_2ND':  '#9B6A6C',  # 2nd-order RSA (part3 / Fig S3)
+        'COL_DIM':  '#B39DDB',  # dimensionality (part3)
+        'COL_REI':  '#661100',  # r_EI parameter (removed E/I model)
+        'COL_2ND':  '#9B6A6C',  # 2nd-order RSA (part2 / Fig S3)
 
         # --- independent subgroup accents (not shared with each other) ---
-        'COL_HIGH_FSU_FRAC':   "#59deca",  # high-FSU-fraction sessions (part5C)
-        'COL_LOW_FSU_FRAC':    "#f37c80",  # low-FSU-fraction sessions (part5C)
-        'COL_INFORMED_START':  '#C1440E',  # informed-start robustness check (part6)
+        'COL_HIGH_FSU_FRAC':   "#59deca",  # high-FSU-fraction sessions (part4C)
+        'COL_LOW_FSU_FRAC':    "#f37c80",  # low-FSU-fraction sessions (part4C)
+        'COL_INFORMED_START':  '#C1440E',  # informed-start robustness check (removed E/I model)
 
-        # --- E/I model fit-target identity (part6): which of the three curves
+        # --- E/I model fit-target identity (removed E/I model): which of the three curves
         # a panel was fit to (consistency / total rate / selective amplitude).
         # Chosen light-but-saturated so they stay visible on white backgrounds.
         'COL_TARGET_CONSISTENCY': '#E53935',  # light red
         'COL_TARGET_TOTAL_RATE':  '#FFB300',  # light yellow
         'COL_TARGET_SELECTIVE':   '#66BB6A',  # light green
 
-        # --- train/test split tint (part6C), same metric as COL_DATA ---
+        # --- train/test split tint (removed E/I model), same metric as COL_DATA ---
         'COL_TEST': '#7FB8DD',
     }
 

@@ -1,6 +1,6 @@
 # Preprocessing — Strategy & Archive Reference
 
-Documentation for `download_preprocessed_data_cross_mouse_rsa_v1.ipynb`.
+Documentation for `src/preprocessing_cross_mouse_v1_rsa.ipynb`.
 Run once. All part-notebooks depend only on the archive this produces —
 no AllenSDK, no NWB access, no network calls.
 
@@ -46,7 +46,7 @@ of adjacent trial boundaries.
 
 **Tensors store trial-averaged responses.** Only two analyses need
 single-trial resolution — the noise ceiling (Part 1) and the adaptation
-control (Part 7) — and both only need the fixed 0–250 ms window. These are
+control (Part 5) — and both only need the fixed 0–250 ms window. These are
 served by the `trial_level_0_250ms` table. All sliding-window and
 cell-type analyses use the trial-averaged tensor.
 
@@ -74,7 +74,7 @@ it rather than re-declared.
 | `n_images` | `118` |
 | `n_grating_conditions` | `30` |
 | `grating_conditions` | List of `[orientation_deg, sf_cpd]` for each of the 30 common conditions |
-| `areas` | `['VISp', 'VISl', 'VISal', 'VISpm', 'VISam']` |
+| `areas` | `['VISp', 'VISl', 'VISal', 'VISpm', 'VISam', 'VISrl']` (cortical areas) |
 | `selected_session_ids_visp` | 32 session IDs (VISp backbone) |
 | `area_session_ids` | Sessions with ≥10 QC-passing units per area |
 | `pv_cre_session_ids` | 5 Pvalb-IRES-Cre × Ai32 session IDs |
@@ -93,7 +93,8 @@ loading the full file.
 
 #### Natural-scenes tensors — `natural_scenes/{area}/{session_id}/`
 
-Five areas: VISp (32 sessions), VISl (24), VISal (23), VISpm (20), VISam (26).
+Ten areas: VISp (32 sessions), VISl (24), VISal (23), VISpm (20), VISam (26), VISrl (28),
+LP (19), LGd (16), CA1 (25), and SC (1 session; not analysed).
 
 | Dataset | Shape | Dtype | Description |
 |---|---|---|---|
@@ -111,7 +112,7 @@ Five areas: VISp (32 sessions), VISl (24), VISal (23), VISpm (20), VISam (26).
 
 #### Non-VISp noise ceilings — `natural_scenes/{area}/noise_ceiling`
 
-VISl, VISal, VISpm, VISam only. VISp ceiling is computed by Part 1 from
+All areas except VISp. VISp ceiling is computed by Part 1 from
 the trial-level table.
 
 | Dataset | Shape | Dtype | Description |
@@ -130,21 +131,22 @@ the trial-level table.
 
 ### `units_meta.parquet`
 
-One row per QC-passing unit across all five areas. **Shape:** 13,562 × 9.
+One row per QC-passing unit across all areas in the archive. **Shape:** 25,954 × 10.
 
 | Column | Dtype | Description |
 |---|---|---|
 | `unit_id` | int64 | Allen unit ID — matches `unit_ids` datasets in `responses.h5` |
 | `ecephys_session_id` | int64 | Session |
-| `area` | str | `VISp`, `VISl`, `VISal`, `VISpm`, or `VISam` |
-| `waveform_duration` | float64 | Trough-to-peak duration in ms. < 0.4 ms → FSU; ≥ 0.4 ms → RSU |
+| `area` | str | Allen structure acronym (`VISp`, `VISl`, `VISal`, `VISpm`, `VISam`, `VISrl`, `LP`, `LGd`, `CA1`, or an SC subdivision) |
+| `waveform_duration` | float64 | Trough-to-peak duration in ms. FSU/RSU classes are assigned in Part 4 by a 2-component Gaussian mixture model (boundaries ≈ 0.357 and 0.481 ms; ambiguous units excluded) |
 | `amplitude_cutoff` | float64 | QC field; all rows < 0.1 |
 | `presence_ratio` | float64 | QC field; all rows > 0.9 |
 | `isi_violations` | float64 | QC field; all rows < 0.5 |
+| `area_group` | str | Same as `area`, except that the SC subdivisions are grouped as `SC` |
 | `opto_light_mean` | float64 | Mean spikes in 0–5 ms post-pulse window. Non-null for PV-Cre sessions only. |
 | `opto_baseline_mean` | float64 | Mean spikes in 5 ms pre-pulse baseline. Non-null for PV-Cre sessions only. |
 
-Optotagging classification is applied in Part 5:
+Optotagging classification is applied in Part 4:
 ```python
 is_opto = (units_meta['opto_light_mean'] > 0.05) & \
            (units_meta['opto_light_mean'] /
