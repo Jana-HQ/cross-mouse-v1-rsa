@@ -1,0 +1,1354 @@
+\documentclass[11pt,onecolumn]{article}
+
+% ── Packages ──────────────────────────────────────────────────────────────────
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{soul}
+\sethlcolor{yellow}
+% text added or changed in this revision is highlighted
+\newcommand{\new}[1]{#1}
+\newcounter{statrow}
+\newcommand{\statrow}[1]{\refstepcounter{statrow}\label{#1}\thestatrow}
+\makeatletter
+\pdfstringdefDisableCommands{\def\new#1{#1}}
+\makeatother
+\usepackage{lineno}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{authblk}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{orcidlink}
+\usepackage{placeins}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+}
+
+% Loosen default float-placement thresholds so figures land close to their
+% in-text reference instead of drifting to the end of the section queue.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{4}
+\setcounter{totalnumber}{6}
+
+\doublespacing
+%\linenumbers
+
+% ── Title block ───────────────────────────────────────────────────────────────
+\title{\textbf{Mouse V1 Passes Through a Transient Low-Dimensional 
+State of Peak Cross-Individual Representational Consistency During Natural
+Image Viewing}}
+
+\author{}
+\date{}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\begin{document}
+\maketitle
+
+% ── Abstract ──────────────────────────────────────────────────────────────────
+\begin{abstract}
+
+Primary visual cortex (V1) populations from different mice share representational structure when viewing the same images. Using \new{time-resolved} representational similarity analysis (RSA) of Neuropixels recordings from the Allen Brain Observatory (32 mice, 27M/5F, 118 natural images), we showed that this cross-mouse consistency was dynamic: it rose to a transient peak $\sim$100~ms after stimulus onset (Spearman $r = 0.307$) before decaying to a lower sustained floor ($r = 0.182$). \new{This peak coincided with a reduction in the noise-corrected dimensionality of the shared representation, which reached its minimum at 90~ms, 64\% below the dimensionality during the sustained period (230--250~ms).} This transient state \new{was observed for natural scenes but not for static gratings} and was highest in V1, lower across extrastriate cortex, and substantially weaker in thalamus. To probe what produces this \new{shared signal}, we dissociated fast-spiking (FSU) from regular-spiking (RSU) units.  \new{In subpopulations matched on firing rate, reliability and fraction of non-zero responses, FSUs were more consistent across mice than RSUs in all 29 sessions at 100~ms (gap \mbox{$= +0.101$}, 95\% CI \mbox{$[+0.081, +0.123]$}).} \new{Optotagged PV\mbox{$^+$} units (16 units, three sessions) were also more consistent than similarly small RSU groups (\mbox{$r = 0.223$} vs \mbox{$0.116$} at 100~ms).} \new{These results describe a transient reduction in the dimensionality of the shared V1 representation at the moment it was most consistent across mice, with fast-spiking and PV\mbox{$^+$} units contributing more than regular-spiking units to the shared signal, consistent with an inhibitory contribution.}
+
+\end{abstract}
+
+% ── Significance Statement ───────────────────────────────────────────────────
+\section*{Significance Statement}
+
+Different animals' brains are wired differently, yet they perceive
+the world in largely the same way. This study shows that different
+animals' visual cortex responses look most alike during a brief window,
+about 100 milliseconds after an image appears, rather than throughout 
+the response. At that moment, the \new{activity they share has its lowest estimated dimensionality}, and \new{both} fast-spiking neurons\new{, which are linked to inhibition, and parvalbumin-expressing (PV\mbox{$^+$}) inhibitory neurons}
+carry a disproportionate share of this shared signal. This \new{points to a low-dimensional,} inhibition-linked neural
+state at the moment individual brains converge most on a shared visual
+representation.
+
+\newpage
+
+% ── Introduction ──────────────────────────────────────────────────────────────
+\section{Introduction}
+
+A central goal of systems neuroscience is to identify which features of
+neural population activity are canonical --- shared across individuals of
+the same species exposed to the same stimuli --- and which are
+idiosyncratic, reflecting individual developmental history, anatomy, or
+ongoing internal state. In primary visual cortex, population responses
+to natural images vary substantially across individuals in absolute firing
+rates and in which neurons are active, yet downstream circuits must extract
+a stable visual representation regardless. One quantitative handle on this
+problem is cross-individual representational consistency: the degree to
+which different animals agree on the relational structure of their
+population responses --- which stimuli are represented as similar to which
+others --- even when their absolute responses differ
+\citep{kriegeskorte2008}. High cross-individual consistency implies that a
+canonical representational geometry is expressed in V1, potentially
+reflecting shared tuning properties that emerge from common developmental
+programs and anatomical connectivity.
+
+The geometry of V1 population representations has been characterised in
+terms of dimensionality \citep{stringer2019} and cross-animal manifold
+alignment \citep{williams2021}. These studies have generally treated
+representational consistency as a static quantity, computed over a broad
+temporal window that collapses the entire visual response into a single
+point estimate\new{. For example, a recent study compared cross-individual representational similarity across 12
+genetically defined cell types in the Allen Brain Observatory, the public resource that also provides the dataset used here \mbox{\citep{toosi2025}}.} However, visual responses in V1 are dynamically structured:
+an early feedforward volley arriving at approximately 40--45~ms post-onset
+is followed by recurrent and feedback contributions that emerge around
+80~ms and later \citep{lamme2000,kirchberger2023}. Whether cross-individual
+agreement on representational structure is uniformly distributed across
+this epoch, or concentrated in a particular temporal component reflecting
+a specific circuit mechanism, is unknown.
+
+Here we ask whether the V1 population code passes through a transient,
+low-dimensional regime during the visual response, and if so, whether that
+is the moment at which different animals' representations are most alike.
+A code transiently compressed into a small number of stereotyped dimensions
+\new{is more likely} to look similar across individuals
+than a code spread across many idiosyncratic dimensions.
+
+Having established whether and when such a state occurs, we then ask what
+\new{contributes to} it. Fast-spiking interneurons --- the dominant subtype of which
+expresses parvalbumin (PV$^+$) --- are a strong mechanistic candidate.
+Putative fast-spiking interneurons in V1 receive strong thalamic drive and
+fire with short latency and high spike-timing precision
+\citep{zhuang2013,bereshpolova2020}, properties consistent with a role for
+PV$^+$ cells specifically, which receive intense monosynaptic
+thalamocortical drive \citep{cruikshank2007}. Their \new{visual response properties have been characterised
+directly} in genetically identified mouse V1 recordings
+\citep{runyan2010}, and they provide powerful lateral inhibition onto pyramidal
+cells through perisomatic synapses \citep{freund2007}. The classical
+iceberg effect posits that inhibition sculpts a broad excitatory input into
+a sharper, more selective response \citep{shapiro2022, troyer1998}. If
+this inhibitory sharpening operates at the population level, fast-spiking
+units should \new{carry a larger share of the cross-individual-consistent
+signal than regular-spiking units.}
+
+We address these two questions in sequence using the Allen Brain Observatory
+Visual Coding Neuropixels dataset \citep{siegle2021}, which provides
+simultaneous recordings from hundreds of V1 units across 32 mice viewing an
+identical set of 118 natural images. We first apply a sliding-window RSA
+approach \new{(25~ms windows stepped every 10~ms)} to characterise the full temporal
+trajectory of cross-individual consistency, and pair it with \new{a
+noise-corrected estimate of the dimensionality of the shared geometry} to
+test directly whether peak consistency coincides with minimum
+dimensionality. \new{We then turn to cell classes: a waveform-based dissociation
+of fast- and regular-spiking units in size-matched subpopulations, and
+optotagged PV\mbox{$^+$} recordings. As contrasts,} we
+compare the temporal profiles of natural scenes with static gratings 
+and examine how consistency varies
+across cortex, thalamus, and a hippocampal control region. Extended 
+robustness and validation
+analyses that support but do not change these main results are
+reported in the Supplementary Information.
+
+% ── Results ───────────────────────────────────────────────────────────────────
+\section{Results}
+
+\subsection{Cross-mouse consistency in V1 is substantial and \new{related to}
+image sparsity}
+
+\new{We first asked how similar V1 population responses to the same images are across mice.}
+We used recorded spike times from \new{units in primary visual cortex (}VISp\new{)} in 32 mice viewing 118 natural
+images (250~ms each, 50 repetitions per image) from the Allen Brain
+Observatory \textit{brain\_observatory\_1.1} dataset \citep{siegle2021}.
+For each session, units passing quality control ($n = 14$--$110$ units per
+session) were used to construct a $118 \times n_\mathrm{units}$
+trial-averaged, column-wise z-scored response matrix, and cross-mouse
+consistency was quantified for each image as the mean Spearman rank
+correlation, across all $\binom{32}{2} = 496$ mouse pairs, of that image's
+cosine-similarity profile to the other 117 images \new{(Methods \mbox{\ref{Methods:Dataset}}--\mbox{\ref{Methods:RSA}})}.
+
+Within-mouse response-vector reliability was near unity (mean $r = 0.978$\new{; Fig.~\mbox{\ref{fig:consistency}}A}), confirming the analysis is not limited by
+within-session trial noise. A more directly comparable estimate, computed in the same
+image-by-image similarity space (RDM space) as consistency, was lower but still high
+(mean $r = 0.832$\new{; Fig.~\mbox{\ref{fig:consistency}}B}). Against this ceiling,
+cross-mouse consistency was significant for every one of the 118 images
+(mean $r = 0.314$, range 0.142--0.588; Fig.~\ref{fig:consistency}\new{B; \mbox{Table~\ref{tab:stats}, row~\ref{st:11}}}), with a
+fourfold range across images indicating that some images drive strongly
+shared representations while others are encoded more idiosyncratically.
+
+Response sparsity --- the fraction of units responding below the
+per-mouse median absolute z-score --- was strongly related to
+consistency (Spearman $r = -0.470$\new{; \mbox{Table~\ref{tab:stats}, row~\ref{st:1}}}):
+denser images (fewer silent units) were more consistently represented
+across mice. Response magnitude was more weakly, and positively, related
+($r = +0.276$\new{; \mbox{Table~\ref{tab:stats}, row~\ref{st:2}}}). \new{Cross-mouse consistency was therefore
+substantial, varied several-fold across images, and was related most strongly to response
+sparsity.}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_consistency_overview.png}
+  \caption{\textbf{Cross-mouse consistency is substantial but well below
+  within-mouse reliability.}
+  \textbf{(A)} Distribution of Spearman-Brown corrected split-half
+  response-vector reliability across 118 natural images, averaged across
+  32 mice (mean $= 0.978$, range $[0.968, 0.983]$).
+  \textbf{(B)} Mean Spearman $r$ across 496 mouse pairs for each of the
+  118 natural images, sorted from highest to lowest. Shading: 95\%
+  cluster bootstrap confidence intervals (resampling whole mice, 1,000
+  iterations; self-pairs excluded). Mean $r = 0.314$; range
+  0.142--0.588. Dashed horizontal line: within-mouse RDM-space
+  reliability (mean $r = 0.832$\new{, range $[0.609, 0.929]$}), the reliability estimate computed in
+  the same space as consistency. All images are significantly above
+  zero.}
+  \label{fig:consistency}
+\end{figure}
+\FloatBarrier
+
+\subsection{Cross-mouse consistency follows a stereotyped two-component
+temporal trajectory}
+
+To characterise how cross-mouse agreement evolves over the visual
+response, we applied the RSA pipeline to 25~ms sliding windows stepped at
+10~ms increments from $-50$ to $+370$~ms relative to stimulus onset.
+\new{Consistency in the pre-onset window ($-50$ to 0~ms) was near zero,
+confirming the measure is not contaminated by activity that is correlated across mice but
+unrelated to the current image} (Fig.~\ref{fig:temporal}). Following stimulus onset, consistency
+rose steeply from $\sim$40~ms and peaked at
+$r = 0.307$ at 100~ms, before decaying to a sustained floor of
+$r = 0.182$ (220--250~ms window; this window
+avoids contamination from the next image's response, which arrives at
+$\sim$290--300~ms under the back-to-back stimulus protocol). \new{The ratio of the peak to
+this floor (the transient-to-sustained ratio, T/S) summarises how transient the
+curve is: a T/S near 1 means that agreement between mice is equally strong throughout the
+response, and a higher T/S means that it is concentrated early. Here T/S was \mbox{$1.68$}.} A coarser,
+non-overlapping early-vs-late window comparison and formal image-ranking
+stability across the epoch corroborate this two-component shape and are
+reported in Supplementary Information (\S\ref{supp:temporal-robustness};
+Supp.~Fig.~\ref{fig:Searlylate}, \ref{fig:Srank}). A second-order RSA ---
+scoring cross-mouse agreement on each image's full temporal dynamics
+rather than its consistency at a single window --- correlates \new{strongly} with the first-order consistency values\new{, so the image ranking hardly changes when the full time course is used}
+(Supp.~Fig.~\ref{fig:Ssecondorder}). \new{Consistency is therefore not constant over
+the response: it rises to a peak at about 100~ms and settles to a lower floor.}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_temporal_profile.png}
+  \caption{\textbf{Cross-mouse consistency follows a stereotyped
+  two-component trajectory.}
+  Mean cross-mouse consistency over time (25~ms windows, 10~ms steps,
+  $n = 32$ mice; blue). \new{Pre-onset window (\mbox{$-50$} to 0~ms) consistency} $\approx 4 \times 10^{-5}$.
+  Peak: $r = 0.307$ at 100~ms (green marker). Sustained
+  floor: $r = 0.182$ \new{$\pm$ 0.003 SD} (220--250~ms, shaded band and dashed horizontal
+  line). Vertical dashed line: stimulus onset (0~ms); dotted line:
+  stimulus offset (250~ms)\new{.}}
+  \label{fig:temporal}
+\end{figure}
+\FloatBarrier
+
+\subsection{The transient peak coincides with a \new{reduction in the dimensionality of the shared representation}}
+
+\new{To characterise the geometry of the shared representation at each time
+point, we estimated its effective dimensionality. Averaging the similarity
+matrices across mice mixes the shared geometry with session-specific noise. We therefore
+split sessions at random into four independent groups and combined their average
+similarity matrices in a way that cancels this noise. This
+gave a noise-corrected dimensionality
+\mbox{$D = \mathrm{tr}(G^2)^2 / \mathrm{tr}(G^4)$} of the shared off-diagonal geometry
+\mbox{$G$}, which is unchanged by its overall scale; it was computed on a 20~ms grid (Methods \mbox{\ref{Methods:PR}}).
+\mbox{$D$} fell from the rise (70~ms) to a
+minimum at 90~ms and recovered by 230~ms (Fig.~\mbox{\ref{fig:geometry}}A).
+Averaged over the peak windows (90 and 110~ms), \mbox{$D$} was \mbox{$0.61$} lower than at the rise
+(95\% interval \mbox{$[-0.84, -0.39]$}) and \mbox{$2.67$} lower than in the sustained
+period (230 and 250~ms; \mbox{$[-3.38, -1.96]$}; \mbox{Table~\ref{tab:stats}, row~\ref{st:3}}). The
+minimum of \mbox{$D$} (90~ms) and the consistency peak (100~ms) fall within one step
+of the 20~ms grid.}
+
+\new{The eigenspectrum of the average similarity matrix at the 100~ms peak decayed
+gradually (Fig.~\mbox{\ref{fig:geometry}}B). The dominant direction of the shared geometry was largely a response-strength
+direction: the top eigenvector of the average similarity matrix correlated with
+each image's mean evoked population response at \mbox{$|\rho| = 0.99$} at 90 and
+110~ms. We therefore repeated the analysis
+after subtracting each image's population-mean response from every unit. The
+consistency transient and the lower dimensionality at the peak both persisted:
+consistency averaged over 90 and 110~ms fell from 0.298 to 0.262 while the
+230--250~ms value was unchanged (0.181). \mbox{$D$} remained lower at the peak
+than during the rise (\mbox{$-1.25$}) and the sustained period
+(\mbox{$-2.65$}; \mbox{Table~\ref{tab:stats}, row~\ref{st:12}}), although \mbox{$D$} at 90~ms was higher than before the mean response was removed (2.5 against 1.6).
+The reduction therefore does not depend only on response strength.}
+
+\new{We also asked whether the higher signal-to-noise ratio
+of the early response could itself produce the reduction. In simulated sessions in which
+signal strength matched the observed consistency at every window, \mbox{$D$} was flat
+when the number of equally weighted latent dimensions built into the simulated
+geometry (its true dimension) was constant.
+When the true dimension was instead made to fall from 4 to 2 at the peak, the estimator
+detected the fall (\mbox{\S\ref{supp:simulation}}; Supp.~Fig.~\mbox{\ref{fig:Ssim}}).
+A simulated response-strength axis that dominated the geometry at the peak, with the
+remaining structure unchanged, gave a similar peak-minus-rise contrast (\mbox{$-0.63$}, against
+\mbox{$-0.61$} observed), but a smaller peak-minus-sustained contrast (\mbox{$-0.68$}, against \mbox{$-2.67$} observed).
+When simulated sessions were built from the observed shared geometry and the
+observed session residuals, the estimate closely tracked the true value from 70~ms
+onward, and the peak-minus-rise contrast was \mbox{$-0.73$}
+against a true value of \mbox{$-0.75$}.}
+
+\new{In sum, the shared geometry had its lowest
+estimated dimensionality when consistency peaked, and this was not explained by response
+strength alone.}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_representational_geometry.png}
+  \caption{\textbf{The consistency peak coincides with \new{a reduction in the
+  dimensionality of the shared representation.}}
+  \textbf{(A)} \new{Cross-mouse consistency (left axis, blue) and noise-corrected
+  shared dimensionality \mbox{$D$} (right axis, purple; shaded: 95\% jackknife
+  interval) over time. \mbox{$D$} is shown in windows where the shared energy
+  exceeded that of each of 20 image-shuffled replicates; its minimum is at 90~ms and the
+  consistency peak at 100~ms (20~ms grid). Values at 10 and 30~ms are uninformative, because
+  the shared energy there barely exceeded the shuffled criterion (\mbox{\S\ref{supp:simulation}}). \mbox{$D$} was \mbox{$2.25 \pm 0.18$} at the rise
+  (70~ms), \mbox{$1.56 \pm 0.09$} at its minimum (90~ms) and \mbox{$4.45 \pm 0.44$} at 230~ms
+  (jackknife standard errors).}
+  \textbf{(B)} Variance explained by the top 8 eigenvectors of the
+  average cosine similarity matrix at 100~ms (bars, left axis;
+  cumulative line, right axis; top 8 dims $= 35.2\%$ total\new{; first eigenvector $= 14.7\%$}). \new{The top eigenvector correlated with each image's mean
+  evoked population response at \mbox{$|\rho| = 0.99$} (90 and 110~ms), 0.90 (230~ms) and 0.94 (250~ms).}}
+  \label{fig:geometry}
+\end{figure}
+\FloatBarrier
+
+\subsection{Fast-spiking units carry more cross-mouse-consistent signal than \new{matched}
+regular-spiking units}
+
+\new{To ask whether fast-spiking units carry more of the shared signal than regular-spiking units,}
+we classified VISp
+units by waveform trough-to-peak duration using a 2-component Gaussian
+mixture model (GMM) fit in log-space to all \new{2,015} QC-passing units. Units were called fast-spiking (FSU) or regular-spiking (RSU)
+only if their posterior class membership exceeded 0.9 \emph{and} they fell
+within the central 90\% probability mass of that component\new{. The remaining
+units, 8.0\% of the total, were excluded as ambiguous (Fig.~\mbox{\ref{fig:celltypes}}A).}
+
+To validate the waveform-based classification against ground truth, we
+identified 18 optotagged VISp units across five Pvalb-IRES-Cre$\times$Ai32
+sessions\new{ (Methods \mbox{\ref{Methods:Optotagging}}; Fig.~\mbox{\ref{fig:celltypes}}B)}. Sensitivity of the
+waveform classifier (PV$^+ \to$ GMM FSU) was
+78\%, and precision (GMM FSU $\to$ PV$^+$) was 27\%. \new{Because optotagging misses some PV\mbox{$^+$} cells, 27\% is
+probably a lower bound on the PV\mbox{$^+$} fraction of the FSU class, but most
+FSU-classified units are not verified as PV\mbox{$^+$}, so we describe the
+result in terms of narrow-waveform units.}
+
+\new{At the pooled-population level, the raw FSU and RSU curves peaked at similar
+heights. RSU pools are larger, however, and larger pools raise the signal-to-noise ratio of the
+similarity matrix: subsampling each RSU pool to that session's own FSU count
+lowered the RSU curve (Fig.~\mbox{\ref{fig:celltypes}}C). The pooled optotagged curve comprises
+16 units from three sessions and was not matched to the other groups. Because pooled curves depend on
+pool size, the controlled test is the matched-subpopulation comparison below.}
+
+\new{Because FSUs and RSUs differ in unit count, firing rate, response reliability
+and sparsity, and because units recorded in the same session are not
+independent, we compared the two classes in matched subpopulations with the
+session as the unit of analysis (five units per class per session, paired one to one
+within each session on firing rate, split-half reliability and the fraction of non-zero
+responses; Methods \mbox{\ref{Methods:RSU_FSU}}). Matching retained 72\% of FSUs (265 pairs), and 29 of the 32 sessions had at least five pairs. It reduced the
+standardised mean difference between the classes in log firing rate from 1.47 to 0.33
+and in the fraction of non-zero responses from 1.31 to \mbox{$-0.14$}; residual imbalances were
+at most 0.33 SD and went in both directions (matched FSUs still fired slightly
+more, matched RSUs were slightly more reliable).}
+
+\new{At the consistency peak (100~ms), matched FSU subpopulations were more consistent across mice than matched
+RSU subpopulations (gap $=$ \mbox{$+0.101$}, 95\% cluster-bootstrap interval \mbox{$[+0.081, +0.123]$}; \mbox{Table~\ref{tab:stats}, row~\ref{st:4}}), with FSU higher in
+all 29 sessions. The gap was smaller at 220--250~ms (gap $=$ \mbox{$+0.025$};
+\mbox{Table~\ref{tab:stats}, row~\ref{st:13}}; Fig.~\mbox{\ref{fig:celltypes}}D). Over the whole 0--250~ms response window the gap was \mbox{$+0.074$} (\mbox{Table~\ref{tab:stats}, row~\ref{st:5}}; Fig.~\mbox{\ref{fig:celltypes}}E). The whole-window gap lay far outside the
+distribution obtained by permuting class labels within sessions (2,000
+permutations; none reached the observed gap,
+\mbox{$p < 0.001$}); shuffling image labels gave consistency of about 0. The gap held at other subpopulation sizes and with a stricter waveform criterion
+(FSU \mbox{$\leq 0.30$}~ms, RSU \mbox{$\geq 0.50$}~ms). The matched gap was smaller than the
+gap with randomly chosen, unmatched RSUs. Two further controls
+reduced the matched gap by 39--46\%, but it remained positive: matching on
+firing rate alone and removing each image's population-mean response
+(Fig.~\mbox{\ref{fig:celltypes}}F).} \new{In summary, fast-spiking units were more
+consistent across mice than matched regular-spiking units, by a margin that depended in
+part on firing rate.}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_cell_type_dissociation.png}
+  \caption{\textbf{Fast-spiking units carry more cross-mouse-consistent
+  signal than \new{matched} regular-spiking units.}
+  \textbf{(A)} Waveform duration distribution across all \new{2,015}
+  QC-passing VISp units, coloured by GMM classification: FSU (teal, \new{\mbox{$n =
+  368$}}), RSU (pink, \new{\mbox{$n = 1{,}485$}}), and excluded ambiguous units (grey,
+  \new{\mbox{$n = 162$}}). Dashed lines: narrow/broad classification boundaries
+  (0.357~ms and \new{0.481}~ms).
+  \textbf{(B)} \new{Waveform duration of the 18 optotagged PV\mbox{$^+$} units, by
+  PV-Cre session (\mbox{$n = 5$} sessions). Shaded band and dashed lines: GMM
+  narrow/broad boundaries (0.357~ms and 0.481~ms).}
+  \textbf{(C)} Pooled-population sliding-window curves: all units (dashed
+  grey), RSU (pink), FSU (teal), RSU subsampled to each session's own FSU
+  count (pink dashed, shaded 95\% band), and optotagged PV$^+$ (teal-blue
+  dotted). \new{Pooled populations differ in unit count. Raw curves (9 sessions with
+  \mbox{$\geq$15} units of both classes) peaked at 0.277 (FSU) and 0.265 (RSU). The optotagged
+  curve (three sessions with \mbox{$\geq$3} tagged units) peaked at \mbox{$r = 0.223$} at 100~ms.}}
+  \label{fig:celltypes}
+\end{figure}
+\FloatBarrier
+\clearpage
+\begingroup\singlespacing\noindent
+\new{Figure~\mbox{\ref{fig:celltypes}} (continued).}
+\new{\textbf{(D)}} \new{Sliding-window curves of matched FSU (teal) and RSU (pink)
+subpopulations (\mbox{$k = 5$} units per class; shaded: 95\% session-bootstrap
+interval). Mean consistency of FSU vs.~RSU subpopulations was 0.217 vs.~0.116 at the
+100~ms peak and 0.064 vs.~0.040 over 220--250~ms. The gap over 220--250~ms was
+\mbox{$+0.025$} (\mbox{$[+0.012, +0.039]$}), with FSU higher in 27 of 29 sessions.}
+\new{\textbf{(E)}} \new{Session-level cross-mouse consistency over 0--250~ms of matched FSU and RSU
+subpopulations (\mbox{$k = 5$}); lines connect the two classes within a session
+(29 sessions). Mean consistency of FSU vs.~RSU subpopulations was 0.180 vs.~0.106; the
+gap was \mbox{$+0.074$} (\mbox{$[+0.056, +0.095]$}), with FSU higher in all 29 sessions. In 2,000
+within-session permutations of class labels the maximum gap was \mbox{$+0.028$}.}
+\new{\textbf{(F)}} \new{Sensitivity of the FSU \mbox{$-$} RSU gap to changes in the primary
+analysis (points: gap; bars: 95\% session-bootstrap interval). Gaps: unmatched random
+RSUs \mbox{$+0.113$} (29/29 sessions); \mbox{$k = 3$}, \mbox{$+0.066$} (32/32 sessions); \mbox{$k = 8$}, \mbox{$+0.079$} (20/20);
+stricter waveform criterion (FSU \mbox{$\leq 0.30$}~ms, RSU \mbox{$\geq 0.50$}~ms), \mbox{$+0.073$} (20/20);
+matching on firing rate alone, \mbox{$+0.040$} (27/28); population-mean response removed, \mbox{$+0.046$} (29/29).
+Counts are sessions with FSU higher.}
+\par\endgroup
+
+\subsection{\new{Controls for adaptation and behavioural state}}
+
+If mice habituated to images similarly over the session, or shared
+transient arousal or locomotion states time-locked to particular images,
+consistency could reflect shared history or state rather than shared
+tuning. When each session's trials were split chronologically, per-image
+consistency was highly stable between early and late halves (Spearman
+$r = 0.960$\new{; \mbox{Table~\ref{tab:stats}, row~\ref{st:6}}}; Fig.~\ref{fig:controls}A), with a
+small mean difference in the direction opposite to what a shared-adaptation
+confound would produce ($+0.015$\new{; \mbox{Table~\ref{tab:stats}, row~\ref{st:7}}}), consistent instead with
+modest non-selective fatigue. \new{For behavioural state, we asked whether per-image consistency covaried with how much
+pupil area or running speed differed across mice for that image, quantified as the
+coefficient of variation (CV) across mice of each image's mean value. If images evoked a
+shared, stimulus-locked arousal or locomotor state, this cross-mouse CV should track
+consistency.} Neither the cross-mouse CV of pupil area ($r = +0.056$\new{; \mbox{Table~\ref{tab:stats}, row~\ref{st:8}}}, $n = 26$ sessions
+with eye tracking) nor of running speed ($r = -0.033$\new{; \mbox{Table~\ref{tab:stats}, row~\ref{st:9}}},
+$n = 32$ sessions) predicted per-image consistency
+(Fig.~\ref{fig:controls}B--C). Extended adaptation-control analyses,
+including comparisons of each trial half with the full
+session, are in Supplementary Information
+(\S\ref{supp:adaptation-extended}; Supp.~Fig.~\ref{fig:Sadapt}). \new{These controls
+did not reveal an adaptation or behavioural-state contribution to consistency, although
+they test only the measures available.}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5_controls.png}
+  \caption{\textbf{Cross-mouse consistency \new{is not associated with} shared
+  adaptation, pupil-area fluctuations, or running-speed fluctuations.}
+  \textbf{(A)} Per-image consistency in the chronologically early vs.\
+  late trial half (scatter; dashed line: equal consistency). Spearman
+  $r = 0.960$ ($p = 6.1 \times 10^{-66}$) across images.
+  \textbf{(B)} Cross-mouse pupil-area CV vs.\ per-image consistency
+  (Spearman $r = +0.056$, $p = 0.55$, $n = 26$ sessions with
+  eye-tracking).
+  \textbf{(C)} Cross-mouse running-speed CV vs.\ per-image consistency
+  (Spearman $r = -0.033$, $p = 0.72$, $n = 32$ sessions).}
+  \label{fig:controls}
+\end{figure}
+\FloatBarrier
+
+\subsection{\new{The transient was observed for natural scenes but not for static gratings}}
+
+\new{To ask whether the transient depends on the stimulus set, we compared natural scenes
+with static gratings.} Static gratings produced substantially higher absolute consistency than
+natural scenes
+(mean $r = 0.720$ vs.\ $r = 0.314$, fixed 0--250~ms
+window; Fig.~\ref{fig:gratings}A), despite comparably high within-mouse
+response reliability for both stimulus classes\new{ (Fig.~\mbox{\ref{fig:gratings}}B)}, ruling out a reliability confound. The temporal
+\emph{shape} nonetheless differed qualitatively: gratings rose by
+$\sim$60~ms and then remained essentially flat (T/S $\approx 1.00$),
+while natural scenes showed the characteristic transient-plus-sustained
+structure (T/S $= 1.68$). Because gratings have only 30 conditions
+against natural scenes' 118 images, and the Spearman consistency measure's
+noise properties depend on this item count independently of any real
+representational difference, we recomputed natural-scenes consistency
+after subsampling to 30 images per draw to match the gratings item count
+exactly (50 draws). This left both the magnitude and the T/S ratio essentially unchanged, confirming that
+neither the higher absolute consistency nor the flatter temporal shape of
+gratings is an artefact of their smaller stimulus set
+(Fig.~\ref{fig:gratings}\new{A,C}).
+
+\new{To quantify uncertainty, we resampled the 32 sessions with the same indices
+for both stimulus types (cluster bootstrap, 2,000 resamples). T/S was
+lower for gratings than for natural scenes in every resample (difference
+\mbox{$-0.68$}; \mbox{Table~\ref{tab:stats}, row~\ref{st:10}}; \mbox{$-0.65$} against the 30-image
+subsets; \mbox{Table~\ref{tab:stats}, row~\ref{st:15}}). The peak-minus-floor difference was also lower for gratings in every resample. In this dataset,
+natural scenes therefore produced a transient and static gratings a flat curve at higher
+consistency.}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig6_gratings_vs_natural_scenes.png}
+  \caption{\textbf{Static gratings produce \new{higher cross-mouse consistency than natural scenes, but no transient}.}
+  \textbf{(A)} Raw mean cross-mouse consistency over time for natural
+  scenes (dark blue, peak $r = 0.307$ at 100~ms, T/S $= 1.68$) and
+  static gratings (gold, rises by $\sim$60~ms then stays flat,
+  T/S $\approx 1.00$). Light blue: natural-scenes consistency
+  recomputed after subsampling to 30 images per draw (item-count-matched
+  to gratings; peak $r = 0.291$, T/S $= 1.66$), closely tracking
+  the full-118-image curve in shape.
+  \textbf{(B)} Within-mouse response reliability distributions for
+  natural scenes (mean $= 0.978$) and gratings (mean $= 0.992$): both
+  near ceiling, so the consistency gap is not a reliability artefact.
+  \textbf{(C)} Sorted per-item consistency in the fixed 0--250~ms window
+  against rank fraction: natural scenes (full 118 images, mean
+  $r = 0.314$), static gratings (30 conditions, mean $r = 0.720$), and
+  natural scenes subsampled to 30 images per draw (mean of sorted curves
+  $= 0.303$\new{, 95\% range $[0.258, 0.354]$}). Matching item count leaves the natural-scenes estimate
+  essentially unchanged. \new{Values with 95\% cluster-bootstrap intervals
+  (32 sessions, 2,000 resamples). Gratings: peak \mbox{$0.680$} \mbox{$[0.657, 0.713]$},
+  floor \mbox{$0.677$} \mbox{$[0.649, 0.704]$}, T/S \mbox{$1.00$} \mbox{$[1.00, 1.04]$},
+  peak-minus-floor \mbox{$0.003$} \mbox{$[0.001, 0.026]$}. Natural scenes: peak
+  \mbox{$0.307$} \mbox{$[0.270, 0.347]$}, floor \mbox{$0.182$} \mbox{$[0.153, 0.212]$},
+  T/S \mbox{$1.68$} \mbox{$[1.56, 1.85]$}, peak-minus-floor \mbox{$0.124$}
+  \mbox{$[0.107, 0.149]$}.}}
+  \label{fig:gratings}
+\end{figure}
+\FloatBarrier
+
+\subsection{Consistency is highest in V1, present but weaker in
+thalamus, and absent outside the visual system}
+
+\new{To ask whether the transient is specific to V1, we applied the same pipeline to other
+areas. V1 is the lowest level of the mouse visual cortical hierarchy
+\mbox{\citep{dsouza2022}}, so we compare it with the extrastriate areas as a group. We analysed five additional visual cortical areas (lateral, VISl; anterolateral, VISal;
+posteromedial, VISpm; anteromedial, VISam; rostrolateral, VISrl; 20--28 sessions each,}
+$\geq$10 QC-passing units per session). VISp had the highest peak sliding-window
+consistency ($r = 0.307$ at 100~ms) of the six cortical areas. The five extrastriate areas
+were lower and broadly comparable to one another, with
+transient-plus-sustained temporal structure qualitatively present in all six areas and
+peak \new{times} within 30~ms of one another (Fig.~\ref{fig:hierarchy}A\new{;
+\mbox{Table~\ref{tab:areas}}}). \new{The 95\% session-bootstrap interval of every extrastriate peak
+time overlaps that of VISp (Table~\mbox{\ref{tab:areas}}).} Reliability was high and comparable
+across areas, so this ordering reflects genuine differences in raw consistency
+rather than a reliability confound.
+
+\new{We then analysed two thalamic structures. In the dorsal lateral geniculate nucleus (LGd), the
+primary feedforward relay to V1, consistency was present but substantially lower than in
+V1 (peak \mbox{$r = 0.092$}). In the lateral posterior nucleus (LP), a higher-order thalamic nucleus,
+it was also present but lower than in V1 (peak \mbox{$r = 0.140$}; Fig.~\mbox{\ref{fig:hierarchy}}B;
+\mbox{Table~\ref{tab:areas}}).} \new{The peak-time intervals of LGd and LP overlap those of all six cortical areas. Their peak-height intervals also overlap.}
+
+Because the areas differ systematically in both per-session unit
+count and session count, either of which can inflate raw consistency
+independently of any genuine areal difference, we recomputed peak
+consistency after jointly subsampling every area's unit pool to a common
+count (the smallest area's mean) and, on each of 20
+draws, restricting to a common number of sessions (the smallest
+area's usable session count remaining after the unit-count filter\new{;
+\mbox{Table~\ref{tab:areas}}}). The ordering among the six cortical areas changed
+relative to the raw values: VISp remained highest, but VISpm rose above
+VISal and VISam under this stricter joint control.
+Among the thalamic areas, LGd's matched
+estimate closely tracked its raw value,
+while LP's matched estimate had a wider interval relative to its mean,
+although its usable-session count was similar
+to LGd's (14 vs.\ 12). This suggests that the wider interval reflects
+genuine variability in LP's consistency. \new{Peak times of the matched mean
+curves agreed with those from the full data in 4 of the 8 areas and differed by one
+10~ms step in the other four (Table~\mbox{\ref{tab:areas}}).}
+
+\new{As a negative control, we analysed hippocampal area CA1, which is several synapses removed
+from the visual pathway and should therefore carry little image-specific structure shared across
+mice. CA1 showed no stimulus-locked consistency at any time point, and its matched estimate was
+also near zero (\mbox{$0.003 \pm 0.001$}; \mbox{Table~\ref{tab:areas}}), although its sessions had
+more units on average than any other area.}
+
+\new{Consistency was therefore highest in V1, lower in extrastriate cortex and thalamus, and
+absent in CA1.}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig7_cross_area_hierarchy.png}
+  \caption{\textbf{Cross-mouse representational consistency is highest
+  in V1, present but weaker in thalamus, and absent in a hippocampal
+  control area.}
+  \textbf{(A)} Temporal profiles of cross-mouse consistency for VISp
+  and five extrastriate areas (VISl, VISal, VISpm, VISam, VISrl).
+  Triangles: empirical peak per area; dashed lines: sustained floor
+  (220--250~ms).
+  \textbf{(B)} Temporal profiles for VISp alongside lateral posterior
+  nucleus (LP) and dorsal lateral geniculate nucleus (LGd, the primary
+  thalamic relay to V1) and hippocampal area CA1 (negative control).
+  Consistency is present but substantially lower in both thalamic
+  structures than in VISp, and indistinguishable from zero throughout
+  the epoch in CA1. Legend values give raw peak and floor consistency
+  per area; session counts vary by area (Methods \ref{Methods:QC}).
+  \new{Peak times and heights with 95\% session-bootstrap intervals are given in
+  Table~\mbox{\ref{tab:areas}}. Within-mouse reliability ranged from 0.964 to 0.978 across
+  the six cortical areas and was 0.932 in LP, 0.948 in LGd and 0.961 in CA1.}}
+  \label{fig:hierarchy}
+\end{figure}
+\FloatBarrier
+
+\begin{table}[htbp]
+\centering
+\small
+\singlespacing
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{l c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+ Area & Sessions & Peak $r$ [95\% CI] & Peak time, ms [95\% interval] & Matched peak $r$ ($\pm$ half-width) & Matched peak time, ms \\
+\midrule
+VISp & 32 & 0.307 [0.270, 0.347] & 100 [100, 110] & $0.276 \pm 0.052$ & 100 \\
+VISl & 24 & 0.186 [0.158, 0.217] & 110 [100, 110] & $0.191 \pm 0.013$ & 110 \\
+VISal & 23 & 0.234 [0.189, 0.283] & 100 [100, 110] & $0.211 \pm 0.033$ & 110 \\
+VISpm & 20 & 0.210 [0.169, 0.260] & 120 [100, 130] & $0.241 \pm 0.013$ & 110 \\
+VISam & 26 & 0.238 [0.205, 0.276] & 110 [100, 110] & $0.188 \pm 0.030$ & 110 \\
+VISrl & 28 & 0.187 [0.157, 0.221] & 90 [80, 100] & $0.176 \pm 0.021$ & 80 \\
+LP & 19 & 0.140 [0.082, 0.209] & 90 [90, 110] & $0.109 \pm 0.033$ & 90 \\
+LGd & 16 & 0.092 [0.063, 0.121] & 80 [50, 110] & $0.087 \pm 0.009$ & 70 \\
+CA1 & 25 & 0.002 (nominal) & 190 (nominal) & $0.003 \pm 0.001$ & --- \\
+\bottomrule
+\end{tabularx}
+\caption{\textbf{\new{Peak cross-mouse consistency by area.}}
+\new{Raw peak consistency and peak time with 95\% session-bootstrap intervals, and peak
+consistency after jointly matching the number of units per session (39) and of sessions
+(11) across areas (mean \mbox{$\pm$} half-width of the 95\% bootstrap interval across 20 draws).
+Sessions: all sessions recorded in the area. CA1 values are nominal, because no
+stimulus-locked consistency was present.}}
+\label{tab:areas}
+\end{table}
+\FloatBarrier
+
+\begin{table}[p]
+\centering
+\noindent{\large\bfseries Statistical Table}\par\medskip
+\small
+\singlespacing
+\begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}p{0.2\textwidth}}
+\toprule
+Row & Data Structure & Type of Test & Power (95\% CI or $p$) \\
+\midrule
+\statrow{st:11} & Per-image consistency, 118 natural images (32 mice) & Cluster bootstrap over mice (1,000 resamples), per image & all 118 intervals exclude 0 (per-image means 0.142--0.588) \\
+\statrow{st:1} & Image-level ranks (sparsity, consistency) & Spearman rank correlation & $r=-0.470$, $p=7.8\times10^{-8}$ \\
+\statrow{st:2} & Image-level ranks (magnitude, consistency) & Spearman rank correlation & $r=+0.276$, $p=2.5\times10^{-3}$ \\
+\statrow{st:3} & Shared dimensionality $D$: peak (90, 110~ms) vs.\ rise (70~ms) and vs.\ sustained (230, 250~ms) windows & Leave-one-session-out jackknife contrast & $-0.61$ [$-0.84$, $-0.39$]; $-2.67$ [$-3.38$, $-1.96$] \\
+\statrow{st:12} & Shared dimensionality $D$ after removing each image's population-mean response: peak (90, 110~ms) vs.\ rise (70~ms) and vs.\ sustained (230, 250~ms) windows & Leave-one-session-out jackknife contrast & $-1.25$ [$-1.82$, $-0.68$]; $-2.65$ [$-3.36$, $-1.94$] \\
+\statrow{st:4} & Session-level consistency at 100~ms, matched FSU vs.\ RSU subpopulations ($k=5$; 29 sessions) & Cluster bootstrap over sessions (2,000 resamples) & gap $+0.101$ [$+0.081$, $+0.123$] \\
+\statrow{st:13} & Session-level consistency over 220--250~ms, matched FSU vs.\ RSU subpopulations ($k=5$; 29 sessions) & Cluster bootstrap over sessions (2,000 resamples) & gap $+0.025$ [$+0.012$, $+0.039$] \\
+\statrow{st:5} & Session-level consistency over 0--250~ms, matched FSU vs.\ RSU subpopulations ($k=5$; 29 sessions) & Cluster bootstrap over sessions (2,000 resamples); class-label permutation (2,000) & gap $+0.074$ [$+0.056$, $+0.095$]; $p<0.001$ \\
+\statrow{st:6} & Per-image consistency, early vs.\ late trial half & Spearman rank correlation & $r=0.960$, $p=6.1\times10^{-66}$ \\
+\statrow{st:7} & Per-image (early $-$ late) consistency difference & One-sample $t$-test & mean $=+0.015$, $p=1.1\times10^{-8}$ \\
+\statrow{st:8} & Per-image pupil-area CV across mice vs.\ consistency (118 images; 26 sessions) & Spearman rank correlation & $r=+0.056$, $p=0.55$ \\
+\statrow{st:9} & Per-image running-speed CV across mice vs.\ consistency (118 images; 32 sessions) & Spearman rank correlation & $r=-0.033$, $p=0.72$ \\
+\statrow{st:10} & Gratings vs.\ natural scenes, difference in T/S (32 sessions) & Paired cluster bootstrap over sessions (2,000 resamples) & $-0.68$ [$-0.84$, $-0.55$] \\
+\statrow{st:15} & Gratings vs.\ natural scenes subsampled to 30 images, difference in T/S (32 sessions) & Paired cluster bootstrap over sessions (2,000 resamples) & $-0.65$ [$-0.81$, $-0.52$] \\
+\bottomrule
+\end{tabularx}
+\caption{\textbf{Statistical Table.} \new{Rows are cited by number alongside the relevant statistic in the Results text.}
+Experimental design throughout is observational/non-random (no
+randomised assignment): sessions are pre-existing recordings drawn from
+the publicly released Allen Brain Observatory dataset. Estimation
+statistics (effect sizes, bootstrap and \new{jackknife} interval
+estimates) are reported alongside hypothesis tests as described in
+Methods; additional bootstrap confidence intervals not tied to a single
+row above are reported in figure legends and Methods.}
+\label{tab:stats}
+\end{table}
+\FloatBarrier
+
+% ── Discussion ────────────────────────────────────────────────────────────────
+
+\section{Discussion}
+
+We have shown that mouse V1 does not represent natural images with a
+constant degree of cross-individual agreement over time: \new{agreement rose after
+stimulus onset, peaked at $\sim$100~ms post-stimulus, and settled to a lower sustained
+floor}. \new{This resembles findings from}
+time-resolved RSA of human MEG, which dissociates an early, transient
+representational component from a later, more persistent one
+\citep{cichy2014}.
+
+\new{The consistency peak coincided with a transient reduction in the dimensionality of the shared
+representation. The reduction persisted after each image's
+population-mean response was removed (the dominant shared direction was largely a
+response-strength direction). One reading, in the language of neural population geometry}
+\citep{chung2021}, \new{is that} stimulus onset transiently contracts the
+representational space rather than adding a new, image-specific
+direction to it. Such contraction is not specific to vision or to this
+particular statistic: stimulus onset reliably quenches trial-to-trial
+variability across \new{visual, parietal, premotor and orbitofrontal cortex in monkeys
+and cats} \citep{churchland2010}, and this quenching
+co-occurs with a collapse in the dimensionality of population activity,
+consistent with stimuli confining dynamics to a stimulus-selective
+subset of an otherwise higher-dimensional repertoire
+\citep{mazzucato2016}.
+
+\new{Fast-spiking units carried more of the cross-individual-consistent signal than
+regular-spiking units: in subpopulations matched on firing rate, reliability and the fraction
+of non-zero responses, FSU subpopulations were more consistent across mice than RSU
+subpopulations at the consistency peak and over the whole response window in every session.
+The whole-window gap shrank by 39--46\% when matching on firing rate alone or
+removing the population-mean response, so firing rate accounts for part of the advantage but
+not all of it. FSUs are narrow-waveform units, which are traditionally
+attributed to fast-spiking interneurons \mbox{\citep{bartho2004,mccormick1985}}, the dominant
+subtype of which expresses parvalbumin (PV\mbox{$^+$}). Only a minority of SST, VIP and excitatory
+neurons have narrow waveforms \mbox{\citep{ye2025}}. Optotagged
+Pvalb units overlap the fast-spiking class, whereas Sst units are spread across the
+fast-spiking and regular-spiking space \mbox{\citep{wei2023}}. Our classification agreed in one
+direction only. Of 18 optotagged PV\mbox{$^+$} units, 78\% were classified as FSU (sensitivity), but only
+27\% of FSU-classified units were PV\mbox{$^+$} (precision). This is probably a lower bound, because
+optotagging misses some PV\mbox{$^+$} cells. Consistent with
+this, in Neuropixels 1.0 recordings like those analysed here, about two-thirds of narrow-waveform units
+had the large spatial footprint of optotagged PV\mbox{$^+$} units, and most of the rest were probably axonal
+\mbox{\citep{ye2025}}. Those units were not individually confirmed as PV\mbox{$^+$}, so this is likely an
+overestimate, and the PV\mbox{$^+$} fraction of our FSU class probably lies between 27\% and about two-thirds. The pooled optotagged
+curve (three sessions with \mbox{$\geq$3} tagged units) peaked at the same time as the
+all-unit curve (Fig.~\mbox{\ref{fig:celltypes}}C), but the optotagged sample is small.}
+
+Interneuron physiology offers
+converging reasons to expect this pattern: parvalbumin-expressing
+interneurons pool broadly across the local excitatory population, tracking
+the net tuning bias of their neighbours rather than a sharp, private
+receptive field, so an averaged signal should by default vary less across
+animals \citep{kerlin2010}; they impose a \new{linear,} gain-like
+transformation on pyramidal output
+\citep{atallah2012, shapiro2022}. \new{The consistency peak also falls in the recurrent phase
+of the response, from about 80~ms} \citep{lamme2000,kirchberger2023}\new{, when inhibition shapes
+responses through feedback as well as feedforward circuits} \citep{isaacson2011}.
+
+\new{Static gratings showed no transient: they reached a plateau by about 60~ms,
+despite their higher consistency. This} fits a broader literature in which sparsification and decorrelation
+in V1 are engaged by natural-scene statistics, demonstrated via nonclassical receptive-field
+manipulations in macaque V1 \citep{vinje2000}, movie-versus-control
+comparisons in mouse V1 \citep{froudarakis2014}, and parametric removal
+of natural-scene spatial correlations in mouse V1 \citep{rikhye2015}.
+\new{Our comparison, however, does not isolate natural-image statistics from other
+differences between the two stimulus sets, such as the number of conditions and
+their spatial structure and contrast.
+A recent preprint reported that similarity among inhibitory populations was higher for
+natural scenes than for gratings \mbox{\citep{toosi2025}}, but that study differs from ours in
+recording method (two-photon calcium imaging), metric (linear CKA), grating set (120
+conditions; ours were averaged over phase, giving 30), mice and populations.}
+
+Across areas, cross-mouse consistency was highest in V1, lower and
+roughly comparable across five extrastriate areas (VISl, VISal, VISpm, VISam, VISrl), present but substantially weaker in two visual thalamic nuclei,
+and absent in a hippocampal control region. \new{The mouse visual cortical network has both
+hierarchical and non-hierarchical features: V1 is the lowest level of its anatomical
+hierarchy and the extrastriate areas occupy overlapping higher levels \mbox{\citep{dsouza2022}}. \mbox{\citet{siegle2021}} ranked the same eight cortical
+and thalamic regions studied here by an anatomical hierarchy score, derived from the
+feedforward and feedback axonal projections between areas. This ranking places LGd lowest,
+V1 next, and LP and the extrastriate areas above V1. Consistency was highest at V1
+and lower in the areas on either side of it in this ordering. This pattern is} consistent with a
+broader principle in human cortex, where inter-individual variability
+is lowest in primary sensory areas and increases toward higher-order
+association cortex \citep{mueller2013}. V1 may thus be disproportionately
+stereotyped across individuals \new{not only because of the contribution of fast-spiking
+units noted above, but also because it is} a primary sensory area, with
+extrastriate cortex integrating comparatively more idiosyncratic,
+experience-shaped input.
+
+\new{Taken together, these findings describe a transient, reproducible reduction in the
+estimated dimensionality of the shared V1 geometry that coincides with peak cross-mouse
+consistency, and a larger share of the consistent signal carried by fast-spiking units, which is consistent with an inhibitory contribution. If} the shared
+geometry of V1 is transiently imposed by inhibitory interneurons during a 50--150~ms window
+after stimulus onset, downstream areas reading out V1 during this window \new{would} receive a
+cleaner, more stereotyped signal than at other times; such temporal gating of canonical
+representational structure may be a general principle of cortical computation,
+engaged by complex, naturalistic stimuli rather than by visual stimulation as such. \new{Both the inhibitory origin of the transient and its benefit for downstream readout
+remain hypotheses: testing them would require manipulating fast-spiking or
+PV\mbox{$^+$} activity and measuring downstream readout.} A recent review of response
+sub-additivity and variability quenching in visual cortex closes by
+proposing population-level geometry as the natural next extension of
+this literature \citep{goris2024}; the present results \new{are} one instance of what that extension can look like.
+
+% ── Methods ───────────────────────────────────────────────────────────────────
+\section{Methods}
+
+\subsection{Dataset}
+\label{Methods:Dataset}
+
+All data were obtained from the Allen Brain Observatory Visual Coding
+Neuropixels dataset \citep{siegle2021}, accessed via the AllenSDK
+(version~2.x). We used all 32 sessions of type
+\textit{brain\_observatory\_1.1}, in which head-fixed mice passively
+viewed a standardised battery of natural and artificial stimuli while six
+Neuropixels probes recorded simultaneously from multiple visual areas.
+The natural scenes stimulus (118 greyscale images, 250~ms per image, 50
+repetitions per image, back-to-back with no inter-stimulus interval) and
+the static gratings stimulus (orientation $\times$ spatial-frequency
+conditions, 250~ms per presentation) were used. The main analysis used the
+VISp area designation from the Allen Common Coordinate Framework~v3; the cross-area analysis additionally included five
+extrastriate cortical areas (VISl, VISal, VISpm, VISam, VISrl), two
+thalamic structures (LP, LGd), and hippocampal area CA1 as a negative
+control. There is one session per mouse in this dataset,
+so ``32 mice'' and ``32 sessions'' are used interchangeably, and sessions
+are the resampling unit in the cluster bootstrap and \new{jackknife} procedures below. The cohort comprised 27 male and 5
+female mice (age 91--141 days at recording); sex was not a variable of
+interest and was not balanced by design, reflecting the composition of
+the publicly released Allen Brain Observatory cohort rather than a choice
+made in this study.
+
+\subsection{Unit quality control}
+\label{Methods:QC}
+
+Units were retained if amplitude cutoff $< 0.1$, presence ratio $> 0.9$,
+and ISI violation rate $< 0.5$. Sessions were included in the analysis of
+a given area only if they contributed $\geq$10 QC-passing units in that
+area. All 32 sessions met this threshold for VISp (range: 14--110 units).
+Session counts for other areas were: VISl 24, VISal 23, VISpm 20,
+VISam 26, VISrl 28, LP 19, LGd 16, CA1 25; mean units/session: VISp
+63.0, VISl 38.9, VISal 67.1, VISpm 44.0, VISam 57.9, VISrl 50.5, LP
+75.6, LGd 55.0, CA1 97.4.
+
+\subsection{Preprocessing and response matrix construction}
+\label{Methods:Preprocessing}
+
+Spike times were binned into 1~ms bins spanning $-75$ to $+404$~ms
+relative to stimulus onset and stored as a tensor of shape (images
+$\times$ units $\times$ bins) per session. Any response window
+$[t_\mathrm{lo}, t_\mathrm{hi})$~ms was reconstructed by summing the
+relevant bin columns, then z-scoring per unit across images.
+
+\subsection{Within-mouse reliability}
+\label{Methods:Within-mouse reliability}
+
+Within-mouse split-half reliability was estimated by randomly
+partitioning each image's 50 trials into two halves, computing the mean
+population response vector for each half, and measuring their Spearman
+rank correlation, repeated over 20 splits and Spearman-Brown corrected
+\citep{spearman1910,brown1910}. This response-vector reliability is a QC
+diagnostic computed in a different space than consistency (raw per-unit
+response vectors vs.\ image-by-image similarity structure) and is not
+used to normalise it. A directly comparable RDM-space reliability 
+was additionally computed by splitting each mouse's
+trials in half, converting each half to a similarity matrix, and
+Spearman-correlating the two per-mouse matrices exactly as consistency
+correlates two different mice's matrices, then Spearman-Brown correcting
+and averaging over 20 splits and mice.
+
+\subsection{Representational similarity analysis and cross-mouse
+consistency}
+\label{Methods:RSA}
+
+For each session, the inter-image cosine similarity matrix was computed
+from the z-scored response matrix:
+$S_{ij} = \mathbf{x}_i \cdot \mathbf{x}_j /
+(\|\mathbf{x}_i\| \|\mathbf{x}_j\| + \epsilon)$, $\epsilon = 10^{-8}$.
+Per-image cross-mouse consistency was the mean Spearman rank correlation,
+across all mouse pairs $(a,b)$, between their row-wise similarity profiles
+for each image \citep{kriegeskorte2008}. This RSA approach differs from
+Procrustes alignment and hyperalignment \citep{williams2021, haxby2011} in
+measuring agreement on representational structure --- the pattern of
+pairwise (dis)similarities among images --- rather than on the orientation
+of neural axes themselves, and does not require establishing a
+correspondence between individual units across mice. Cluster bootstrap confidence
+intervals resampled whole mice (not pairs) with replacement for 1,000
+iterations; pairs consisting of two copies of the same resampled mouse
+were excluded to prevent spurious self-correlation.
+
+\subsection{Sliding-window temporal analysis}
+\label{Methods:Sliding window}
+
+The RSA pipeline was repeated in 25~ms windows stepped at 10~ms
+increments from $-50$ to $+370$~ms. Response matrices were z-scored
+independently within each window. The sustained floor was estimated from
+the 220--250~ms window only, to avoid contamination from the subsequent
+image's response (back-to-back presentation places the next image's onset
+response at $\sim$290--300~ms). \new{The transient-to-sustained ratio (T/S) of a
+consistency curve was its maximum over the 0--250~ms windows divided by its mean
+over the 220--250~ms windows (the sustained floor); it is a descriptive summary of
+how far the peak stands above the floor.}
+
+\subsection{\new{Shared dimensionality}}
+\label{Methods:PR}
+
+\new{\mbox{$D$} was computed in the same 25~ms windows, on a 20~ms grid from $-50$ to 250~ms. Each session's similarity matrix was written as
+\mbox{$S_m = I + G + E_m$}, where \mbox{$G$} is the off-diagonal geometry shared by all sessions
+and \mbox{$E_m$} is session-specific. Sessions were split at random into four groups with
+average matrices \mbox{$X_1$}, \mbox{$X_2$}, \mbox{$X_3$} and \mbox{$X_4$} (of \mbox{$S_m - I$}). Because the session-specific parts are
+independent across groups, \mbox{$\mathrm{tr}(X_1 X_2)$} estimates \mbox{$\mathrm{tr}(G^2)$} and
+\mbox{$\mathrm{tr}(X_1 X_2 X_3 X_4)$} estimates \mbox{$\mathrm{tr}(G^4)$}; averaged over 100 random splits
+(and over the equivalent pairings of the four groups), these give
+\mbox{$D = \mathrm{tr}(G^2)^2 / \mathrm{tr}(G^4)$}, the effective dimensionality of the squared
+eigenvalue spectrum of \mbox{$G$}, which does not change with the overall scale of \mbox{$G$}. This is the participation ratio, written as \mbox{$\mathrm{tr}(X^\top X)^2 / \mathrm{tr}(X^\top X X^\top X)$} \mbox{\citep{giaffar2023}}, with the shared geometry \mbox{$G$} (symmetric, zero diagonal) in the role of the data matrix \mbox{$X$}.
+The two estimates are unbiased, and \mbox{$D$} is consistent as the number of sessions grows, if the session-specific parts are independent across sessions (Supplementary Information, \mbox{\S\ref{supp:proof}}).
+\mbox{$D$} was reported only in windows where the shared similarity energy
+(the estimate of \mbox{$\mathrm{tr}(G^2)$}) exceeded that of every one of 20 replicate
+datasets in which the image labels had been shuffled within each session. Standard errors are
+leave-one-session-out jackknife estimates (20 random splits per left-out session). With 31 sessions, each split used four groups of seven,
+so three randomly chosen sessions were left out of that split.
+Contrasts between windows (the mean of \mbox{$D$} over the peak windows, 90 and 110~ms,
+minus its mean over the rise window, 70~ms, or over the sustained windows, 230
+and 250~ms) used the jackknife standard error of the contrast, with 95\% intervals
+of \mbox{$\pm 1.96$} SE.}
+
+
+\new{To control for response strength, each image's population-mean response was subtracted
+from every unit's response in the window, and units were re-standardised across
+images, before the similarity matrices were built; consistency and \mbox{$D$} were then
+recomputed on the same windows, with intervals for consistency from the session
+cluster bootstrap described below.}
+
+\new{In the simulation, each of 32 simulated sessions had the number of units of a
+real session. Unit responses to the 118 images were the sum of a shared latent
+geometry (loadings of the images on a set of latent dimensions with equal weights,
+fixed across windows within a replicate, times a strength parameter) and independent
+unit-wise Gaussian noise; responses were standardised across images and
+converted to cosine similarity matrices as for the data. For every scenario and
+latent composition, the mapping from strength to simulated consistency was
+estimated on a grid (2 replicates per value) and inverted so that, at each window,
+the strength gave the observed consistency. Scenarios: a constant true dimension (4
+or 2); a true dimension of 4 that fell to 2 in the peak windows (80--120~ms); and a
+graded latent structure to which a common axis of positive unit weights contributed a
+fraction 0.2 of the variance, increased to 0.9 in the peak windows. \mbox{$D$} was
+estimated with 50 random splits, and a window was reported only if the shared energy
+exceeded the largest of 10 shuffled replicates (20 splits each), 20 replicates per
+scenario. In a second simulation, the shared geometry at each window was the mean of
+the 32 observed similarity matrices, and each simulated session added one of the 32
+observed residuals (observed matrix minus that mean, scaled by
+\mbox{$\sqrt{n/(n-1)}$}), drawn with replacement and given a random sign; \mbox{$D$}
+estimated with 100 splits in 20 replicates per window was compared with the
+dimensionality computed directly from the shared geometry. Results are in the
+Supplementary Information (\mbox{\S\ref{supp:simulation}}).}
+
+\subsection{Waveform-based cell class classification and \new{matched-subpopulation}
+consistency}
+\label{Methods:RSU_FSU}
+
+Units were classified as FSU or RSU using trough-to-peak waveform
+duration \citep{bartho2004,mccormick1985}, via a 2-component Gaussian
+mixture model \citep{trainito2019} fit in log-space to all \new{2,015}
+QC-passing VISp units \new{from the 32 sessions}. A unit was assigned to a class only if its
+posterior membership probability exceeded 0.9 \emph{and} it fell within
+the central 90\% probability mass of that component (1.645 SD in
+log-space); units failing either criterion were labelled ambiguous and
+excluded.
+
+\new{For the pooled-population curves (Fig.~\mbox{\ref{fig:celltypes}}C),}
+sessions with $<$15 QC-passing units of both classes were excluded (9/32 sessions
+retained), and each RSU session's pool was additionally subsampled to that
+session's own FSU count over 50 draws to control for the within-session unit-count
+difference.
+
+\new{To compare FSUs and RSUs in matched subpopulations, the firing rate (log of the mean spike
+count over 0--250~ms), the split-half reliability (odd and even trials,
+Spearman-Brown corrected) and the fraction of non-zero trials were computed for each unit and
+standardised over all FSU and RSU units. Within each session, FSUs were matched
+one-to-one to RSUs of the same session by minimising the total Euclidean distance
+in these three standardised covariates (optimal assignment), keeping only pairs
+within a caliper of 0.6 SD. In each of 100 random draws, \mbox{$k = 5$} matched pairs
+per session were selected (sessions with fewer than \mbox{$k$} pairs were excluded; 29
+of 32 for \mbox{$k = 5$}), and cross-mouse consistency was computed separately for each
+class as for the full population (Methods \mbox{\ref{Methods:RSA}}), using only the
+selected units of each session and tie-corrected (average) ranks, and averaged
+over draws. Balance before and after matching was summarised by standardised mean
+differences; lifetime sparseness (Rolls--Tovee measure), presence ratio, ISI
+violations and amplitude cutoff were used only for this purpose. Sessions, not
+units, are the independent observations: intervals are cluster bootstrap
+intervals over sessions (2,000 resamples, self-pairs excluded) applied identically
+to both classes, and the gap is the difference between the class means. For the time course, 30 random draws of the same matched pairs were evaluated in every window, and the gap at 100~ms (the peak of the full-population curve) and the gap averaged over 220--250~ms were summarised with the same cluster bootstrap. A
+class-label permutation test shuffled the FSU/RSU labels among each session's units
+(class sizes preserved) and repeated the matching and drawing procedure (2,000
+permutations, 3 draws each); an image-label null shuffled image labels
+independently within each session. Variants changed one element at a time:
+\mbox{$k = 3$} and 8 (on all qualifying sessions and on a fixed set of 20 sessions),
+randomly chosen RSUs, matching on firing rate alone (caliper 0.3 SD), removal of
+each image's population-mean response before the RSA, and restriction to FSUs with
+waveform duration \mbox{$\leq 0.30$}~ms and RSUs \mbox{$\geq 0.50$}~ms.}
+
+\subsection{Optotagging}
+\label{Methods:Optotagging}
+
+Genetically confirmed PV$^+$ units were identified from the five
+Pvalb-IRES-Cre/wt$\times$Ai32(RCL-ChR2(H134R)\_EYFP)/wt \citep{madisen2012}
+sessions using single-pulse optotagging \citep{lima2009,cardin2010}. QC-passing
+VISp units were classified as optotagged PV$^+$ if mean spike count in the
+0--5~ms post-pulse window exceeded 0.05 spikes/pulse and the
+light-to-baseline ratio exceeded 2.0 (baseline: 5~ms pre-pulse window);
+the 5~ms window excludes polysynaptic responses. Sessions with $<$3
+optotagged VISp units were excluded from pooled-population optotagged
+curves.
+
+\subsection{Grating response matrices}
+\label{Methods:Grating}
+
+Grating conditions were defined as unique (orientation, spatial
+frequency) pairs present in all 32 sessions (30 conditions). \new{Responses were averaged over the four spatial phases.} The same QC
+thresholds, z-scoring, and RSA pipeline were applied as for natural
+scenes. For the item-count control, natural-scenes consistency was
+recomputed after subsampling to 30 images per draw (50 draws), matching
+the gratings condition count, for both the fixed 0--250~ms window and the
+full sliding-window profile. \new{To quantify uncertainty, the 32 sessions were resampled
+(2,000 resamples) with the same indices for gratings and natural scenes (pairs
+formed by two copies of the same session were excluded) and, within each resample,
+the peak (maximum of the 0--250~ms curve), the floor (mean over 220--250~ms) and
+T/S were computed; natural-scenes values were also computed on random 30-image
+subsets (50 draws averaged at the level of session-pair consistency).}
+
+\subsection{\new{Cross-area peak times}}
+
+\new{For each area, the pairwise consistency matrices of the sessions were computed
+in every window, and sessions were resampled (2,000 resamples, self-pairs
+excluded) to obtain 95\% intervals for the peak time (window centre of the maximum
+of the 0--250~ms curve, on the 10~ms grid) and the peak height. As a check, the
+peak time was also read from the mean of the unit- and session-count-matched curves
+(Results). CA1 was excluded because it has no stimulus-locked consistency.}
+
+\subsection{Statistical tests}
+
+Spearman rank correlation was used throughout for robustness to outliers. Wilcoxon signed-rank tests were used for paired
+comparisons\new{, and a one-sample \mbox{$t$}-test for the per-image difference in consistency between early
+and late trial halves}. No multiple-comparisons correction was applied to the two
+pre-specified behavioural-state tests (pupil and running CV), which are
+independent by construction. \new{Bootstrap confidence intervals for per-image consistency used 1,000
+iterations; session-level cluster bootstrap intervals (FSU/RSU, gratings, areas)
+used 2,000 resamples of whole sessions with self-pairs excluded; jackknife standard
+errors for \mbox{$D$} are described above.} The global random seed was 42, passed explicitly to all
+stochastic operations.
+
+\subsection{Data availability}
+
+All neural data are publicly available through the Allen Brain Observatory
+(\url{https://portal.brain-map.org}) and accessed using the AllenSDK
+Python package.
+
+\subsection{Code Accessibility}
+
+The code/software described in the paper is freely available online at
+[URL redacted for double-blind review]. The code is available as
+Extended Data (Extended Data 1).
+
+\subsection{Software Accessibility}
+
+No new general-purpose software or algorithm, beyond the study-specific
+analysis code described above under Code Accessibility, was developed for
+this study. All analyses used publicly released third-party packages
+(AllenSDK, NumPy, SciPy, pandas, scikit-learn).
+
+\subsection{Computing environment}
+
+All analyses were run in Python 3.11.9 (in a dedicated virtual
+environment) on a Windows 11 workstation.
+
+% ── Acknowledgements ──────────────────────────────────────────────────────────
+\section*{Acknowledgements}
+
+I thank the Allen Institute for Brain Science for making the Visual Coding
+Neuropixels dataset publicly available, Drs. Carsen Stringer and
+Tahereh Toosi for helpful input\new{, and Dr. Dean Pospisil for feedback on the dimensionality estimator}. This research did not receive any specific
+grant from funding agencies in the public, commercial, or not-for-profit
+sectors.
+
+Claude Sonnet 5 (Anthropic) was used at several stages of this project.
+In code development, it assisted with drafting and debugging analysis
+scripts; all code was reviewed, tested, and validated by the author
+against the underlying data and statistical methods described in Methods,
+and the author takes full responsibility for its correctness. In
+literature search, it assisted in identifying and locating relevant prior
+work, which the author then independently retrieved, read, and verified
+before citation. In manuscript preparation, it assisted with drafting,
+structuring, and editing text; all scientific content, interpretations,
+claims, and conclusions are the author's own, and the author reviewed and
+takes full responsibility for the accuracy and integrity of the final
+manuscript. AI was not used to generate, analyse, or interpret primary
+research data.
+
+% ── Competing interests ───────────────────────────────────────────────────────
+\section*{Competing interests}
+
+The author declares no competing financial interests.
+
+% ══════════════════════════════════════════════════════════════════════════════
+% ── Supplementary Information ────────────────────────────────────────────────
+% ══════════════════════════════════════════════════════════════════════════════
+\clearpage
+\section*{Supplementary Information}
+
+The sections below report analyses that support, replicate, or stress-test
+claims made in the main text, but whose omission does not change the
+paper's conclusions. Cross-references from the main text point here for
+full statistical detail.
+
+\setcounter{subsection}{0}
+\renewcommand{\thesubsection}{S\arabic{subsection}}
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\subsection{Robustness of the temporal profile: early/late windows,
+rank stability, and second-order RSA}
+\label{supp:temporal-robustness}
+
+A coarser, non-overlapping two-window split (early: 0--75~ms; late:
+75--250~ms) corroborates the sliding-window transient independently of
+its 10~ms-step, overlapping-window construction: mean consistency was
+substantially higher late than early (0.320 vs.\ 0.084, Wilcoxon
+$p = 4.2 \times 10^{-21}$), with image rankings partially preserved
+across the split (Spearman $r = 0.365$; Supp.~Fig.~\ref{fig:Searlylate}).
+
+Image-ranking stability was assessed by Spearman-correlating per-image
+consistency across six representative epochs (\new{\mbox{$-30$}, 20, 50, 100, 170,}
+250~ms). \new{Rankings in the pre-onset (\mbox{$-30$}~ms) and 20~ms epochs were not related to those in any
+other epoch (\mbox{$|r| \leq 0.10$}). Rankings at 50~ms were weakly correlated with later epochs
+(\mbox{$r = 0.16$--$0.23$}), and rankings at 100, 170 and 250~ms were} highly correlated \new{with one another
+(\mbox{$r = 0.62$--$0.89$};} 100 vs.\ 250~ms: $r = 0.652$), indicating the transient and
+sustained components are built substantially from the same set of
+strongly represented images rather than different image content at
+different times (Supp.~Fig.~\ref{fig:Srank}).
+
+Second-order RSA scores cross-mouse agreement not on a single window's
+similarity structure but on each image's full representational-dynamics
+profile --- its similarity to all other images across five time windows.
+\new{The mean second-order \mbox{$r$} across images was 0.187.} Because
+second-order $r$ correlates with first-order consistency at $r = 0.950$
+across images ($p = 2.4\times10^{-60}$), it is best read as a related
+re-parameterisation of the same underlying signal (Supp.~Fig.~\ref{fig:Ssecondorder}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/figS1_early_vs_late.png}
+  \caption{\textbf{Early vs.\ late window consistency (coarse,
+  non-overlapping-window robustness check).}
+  Per-image consistency in the early epoch (0--75~ms) vs.\ the
+  late epoch (75--250~ms; dashed line: equal consistency). Early mean
+  $= 0.084$, late mean $= 0.320$; Wilcoxon signed-rank
+  $p = 4.2 \times 10^{-21}$; image rankings partially preserved (Spearman
+  $r = 0.365$).}
+  \label{fig:Searlylate}
+\end{figure}
+\FloatBarrier
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/figS2_rank_stability.png}
+  \caption{\textbf{Image-ranking stability across the response epoch.}
+  \textbf{(A)} Spearman rank-correlation matrix of per-image consistency
+  across six epochs (\new{\mbox{$-30$}, 20, 50, 100, 170,} 250~ms). Image rankings are
+  \new{uncorrelated before 50~ms, weakly correlated between 50~ms and later epochs, and} correlated between peak and sustained epochs
+  (100 vs.\ 250~ms: $r = 0.652$)\new{. Rankings in the pre-onset epoch (\mbox{$-30$}~ms) are not related to those in
+  any later epoch.}
+  \textbf{(B)} Rolling Spearman correlation of per-image consistency at
+  each sliding window vs.\ the 100~ms reference. Significance coding
+  (filled marker: $p < 0.05$, hollow marker: n.s.) uses uncorrected
+  $p$-values for illustration; overlapping windows are not independent.}
+  \label{fig:Srank}
+\end{figure}
+\FloatBarrier
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/figS3_second_order_rsa.png}
+  \caption{\textbf{\new{Second-order RSA tracks first-order consistency.}}
+  \textbf{(A)} Distribution of second-order Spearman $r$ across 118 images
+  (mean $= 0.187$; all images $> 0$).
+  \new{\textbf{(B)}} Second-order $r$ vs.\ first-order consistency
+  (Spearman $r = 0.950$, $p = 2.4 \times 10^{-60}$): the near-redundancy
+  of the two measures indicates second-order RSA tracks the same
+  underlying signal as first-order consistency, rather than providing an
+  orthogonal confirmation of it.}
+  \label{fig:Ssecondorder}
+\end{figure}
+\FloatBarrier
+
+\subsection{\new{Estimator check at matched signal strength}}
+\label{supp:simulation}
+
+\new{Early evoked responses have a high signal-to-noise ratio, and noise adds
+dimensions, so a fall in estimated dimensionality at the peak could in principle
+reflect only the rise in signal strength. We asked whether this can happen with the
+estimator used here by applying it to simulated sessions in which the true dimension
+is known. The simulated sessions had the number of units of the real sessions, a shared
+signal built from a chosen number of equally weighted latent dimensions (the true
+dimension of the shared geometry) and independent Gaussian noise; their construction is
+described in Methods (\mbox{\ref{Methods:PR}}).}
+
+\new{The shared signal was multiplied by a strength parameter that differed between
+windows. At each window the strength was chosen so that the simulated cross-mouse
+consistency equalled the observed consistency at that window, which made the
+strength high at the peak and lower later, as in the data
+(Supp.~Fig.~\mbox{\ref{fig:Ssim}}A). If the higher signal-to-noise ratio of the early
+response alone lowered \mbox{$D$}, \mbox{$D$} would then fall at the peak in these
+simulations even though the true dimension did not change. Matching consistency sets
+the signal strength relative to the noise within the simulation; it assumes the
+simulated geometry and independent noise, and the signal-to-noise ratio of the real
+data may differ. We simulated three scenarios: (i) the true dimension stayed
+constant, at 4 or at 2; (ii) the true dimension was 4 except in the peak windows
+(80--120~ms), where it fell to 2; and (iii) the shared geometry was a graded set of
+dimensions to which a common axis with positive weights on all units, like the
+response-strength axis found in the data, contributed 20\% of the variance, increased
+to 90\% in the peak windows. In each of 20 replicates per scenario, \mbox{$D$} was
+estimated with the same estimator and a similar estimability criterion (fewer splits and
+shuffled replicates; Methods \mbox{\ref{Methods:PR}}), and the
+contrasts of the main analysis were computed.}
+
+\new{When the true dimension was constant, \mbox{$D$} was unbiased and flat over time
+(true dimension 4: peak windows 3.94, rise window 3.92, sustained windows 3.91;
+peak-minus-rise \mbox{$+0.04$}, 2.5th--97.5th percentile across replicates
+\mbox{$[-0.17, +0.19]$}; peak-minus-sustained \mbox{$0.00$}, \mbox{$[-0.14, +0.20]$}; true
+dimension 2: \mbox{$-0.02$} and \mbox{$-0.02$}). A true fall in dimension from 4 to 2 at
+the peak windows was recovered (peak-minus-rise \mbox{$-1.91$}, \mbox{$[-2.15, -1.51]$};
+peak-minus-sustained \mbox{$-1.89$}, \mbox{$[-2.18, -1.51]$}). In these simulations a
+higher signal-to-noise ratio alone therefore did not produce a reduction in \mbox{$D$}, and a true
+fall in dimension was detected; the simulated fall is larger than the observed one
+(Supp.~Fig.~\mbox{\ref{fig:Ssim}}B--C). The observed contrasts
+were \mbox{$-0.61$} (peak-minus-rise) and \mbox{$-2.67$} (peak-minus-sustained).}
+
+\new{A common axis shared by all units can also lower \mbox{$D$} without any change in
+the underlying structure. When such an axis dominated the geometry at the peak and the
+remaining structure was unchanged (scenario iii), the simulated peak-minus-rise contrast
+was \mbox{$-0.63$} (\mbox{$[-1.11, -0.37]$}), similar to the observed \mbox{$-0.61$}, but
+\mbox{$D$} returned only to its rise level (peak-minus-sustained \mbox{$-0.68$},
+\mbox{$[-1.08, -0.37]$}), unlike the data. The parameters of this scenario were not
+fitted, so it shows that the effect can arise, not that it accounts for the data. In
+windows with no signal, \mbox{$D$} was reported as estimable in 8\% of 60 simulated
+windows at the criterion used for the data (12\% at the criterion used in the simulations),
+close to the roughly 5\% expected by chance for 20 shuffled replicates.}
+
+\new{The simulations above use idealised geometry and noise, so we also applied the
+estimator to simulated sessions built from the data. At each window the shared geometry
+was the mean of the 32 observed similarity matrices, and each simulated session added a
+residual (its observed matrix minus that mean) drawn at random from the 32 observed
+residuals, with a random sign. The residuals therefore kept their observed structure
+across images and were independent across simulated sessions. For each of 20 replicates
+per window, \mbox{$D$} estimated from the simulated sessions was compared with the
+dimensionality computed directly from the shared geometry used to build them. From
+70~ms onward the mean estimate differed from the true value by at most 0.21
+(for example 1.62 against 1.60 at 90~ms and 1.83 against 1.76 at 110~ms), a difference
+below the spread across replicates (standard deviation 0.08 to 0.71). The contrasts were
+recovered: peak-minus-rise \mbox{$-0.73$} (\mbox{$[-1.09, -0.39]$}) against a true
+\mbox{$-0.75$}, and peak-minus-sustained \mbox{$-3.00$} (\mbox{$[-3.72, -2.41]$}) against
+\mbox{$-3.04$}. At 10 and 30~ms, where the shared energy barely exceeded the shuffled
+criterion, the shared geometry was mostly noise (true \mbox{$D$} about 40) and the
+estimate was biased upward and variable, so these windows are uninformative. This
+check, like the others, assumes that the noise is independent across sessions and has
+the observed structure; it does not test the cosine-similarity step, or noise that is
+correlated across the groups of sessions (for example slow drift or gain changes), which
+would leave a residual bias.}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/figS4_dimensionality_simulation.png}
+  \caption{\textbf{\new{Estimator check at matched signal strength.}}
+  \new{\textbf{(A)} Observed and simulated cross-mouse consistency (band: 2.5th to
+  97.5th percentile across 20 replicates). \textbf{(B)} Estimated \mbox{$D$} in simulated
+  sessions for a constant true dimension of 4, a true fall from 4 to 2 at the peak
+  windows, and a common axis dominating at the peak, with the observed \mbox{$D$} (black;
+  band: 95\% jackknife interval). \textbf{(C)} Peak-minus-rise (filled) and peak-minus-sustained (open) contrasts of \mbox{$D$} in each scenario (bars: 2.5th to 97.5th
+  percentile across replicates) and in the data (bars: 95\% jackknife interval).}}
+  \label{fig:Ssim}
+\end{figure}
+\FloatBarrier
+
+\subsection{\new{Unbiasedness and consistency of the estimator}}
+\label{supp:proof}
+
+\new{We show that the estimates of \mbox{$\mathrm{tr}(G^2)$} and \mbox{$\mathrm{tr}(G^4)$} are
+unbiased, and that \mbox{$D$} is consistent as the number of sessions grows, whatever the
+covariance structure of the session-specific noise, provided that noise is independent
+across sessions.}
+
+\new{Let \mbox{$S_m$} (\mbox{$m = 1, \dots, n$}) be the similarity matrices of the
+sessions, which have unit diagonal and entries in \mbox{$[-1, 1]$}, and treat the sessions as
+independent draws from a population of mice. Define \mbox{$G = \mathrm{E}[S_m] - I$}, the
+expected off-diagonal similarity, and \mbox{$E_m = S_m - I - G$}. Then \mbox{$E_m$} is
+symmetric with zero diagonal and zero mean, and \mbox{$E_1, \dots, E_n$} are independent
+because the mice are. Nothing else is assumed about \mbox{$E_m$}: its covariance across
+image pairs and its distribution are arbitrary, and it contains the response noise, the
+effect of normalising by the cosine, and genuine differences between mice. With this
+definition \mbox{$G$} is the expected similarity matrix of a mouse, so \mbox{$D$} is the
+dimensionality of that matrix, not of the unit-level signal covariance.}
+
+\new{Sessions are split at random into four disjoint groups of equal size, and
+\mbox{$X_g = G + \bar E_g$} is the mean of \mbox{$S_m - I$} over group \mbox{$g$}, where
+\mbox{$\bar E_g$} is the mean of the \mbox{$E_m$} in that group. The split does not depend
+on the data, so given the split \mbox{$\bar E_1, \dots, \bar E_4$} are independent with zero
+mean. First,
+\mbox{$\mathrm{tr}(X_1 X_2) = \mathrm{tr}(G^2) + \mathrm{tr}(G \bar E_2) +
+\mathrm{tr}(\bar E_1 G) + \mathrm{tr}(\bar E_1 \bar E_2)$}. The middle terms are linear in a
+zero-mean matrix, and \mbox{$\mathrm{E}\,\mathrm{tr}(\bar E_1 \bar E_2) = \sum_{ij}
+\mathrm{E}[\bar E_{1,ij}]\,\mathrm{E}[\bar E_{2,ji}] = 0$} by independence, so
+\mbox{$\mathrm{E}\,\mathrm{tr}(X_1 X_2) = \mathrm{tr}(G^2)$}. Second, expanding
+\mbox{$\mathrm{tr}(X_1 X_2 X_3 X_4)$} gives 16 terms, each a trace of a product of four
+factors, each factor being either \mbox{$G$} or \mbox{$\bar E_g$}. The term with no
+\mbox{$\bar E_g$} is \mbox{$\mathrm{tr}(G^4)$}. Every other term contains at least one
+\mbox{$\bar E_g$}, and each group appears at most once, so its expectation is a sum of
+products of expectations in which at least one factor is the mean of a zero-mean matrix, and
+it vanishes. Hence \mbox{$\mathrm{E}\,\mathrm{tr}(X_1 X_2 X_3 X_4) = \mathrm{tr}(G^4)$}. The
+other products used in the estimate, \mbox{$\mathrm{tr}(X_1 X_2 X_4 X_3)$} and
+\mbox{$\mathrm{tr}(X_1 X_3 X_2 X_4)$}, also contain every group exactly once, and the same
+argument applies. Averaging over splits keeps the expectation, so both estimates are
+unbiased for any \mbox{$G$} and any distribution of the \mbox{$E_m$} with the properties
+above.}
+
+\new{\mbox{$D$} is the ratio \mbox{$\hat T_2^2 / \hat T_4$} of these estimates, and a ratio of
+unbiased estimates is not itself unbiased: its bias is of the order of the variances of
+\mbox{$\hat T_2$} and \mbox{$\hat T_4$}, which fall as \mbox{$1/n$}. It is, however,
+consistent. As \mbox{$n \to \infty$} with the 118 images fixed, \mbox{$\bar E_g \to 0$}
+almost surely by the strong law of large numbers (the entries are bounded), so
+\mbox{$X_g \to G$}, \mbox{$\hat T_2 \to \mathrm{tr}(G^2)$} and
+\mbox{$\hat T_4 \to \mathrm{tr}(G^4)$}. If \mbox{$G \neq 0$}, then
+\mbox{$\mathrm{tr}(G^4) > 0$}, and by continuity \mbox{$\hat T_2^2 / \hat T_4 \to
+\mathrm{tr}(G^2)^2 / \mathrm{tr}(G^4)$}; the probability that an estimate is non-positive,
+so that \mbox{$D$} is undefined, goes to zero. With 32 sessions the bias of the ratio was at
+most 6\% of \mbox{$D$} from 70~ms onward in the simulation built from the data
+(above).}
+
+\new{The argument does not cover noise shared by a subset of sessions (for example sessions recorded on the same day or sharing an equipment
+artefact), because the groups are then not independent and the cross-group products
+retain a noise term. Noise that is common to all sessions is part of \mbox{$G$} by
+definition. The estimate is also reported only when the criterion described in Methods is
+met, so the reported values are conditional on that event.}
+
+\subsection{Adaptation control, extended}
+\label{supp:adaptation-extended}
+
+The distribution of per-image (early $-$ late) consistency differences
+was centred slightly positive (mean $= +0.015$, one-sample $t$-test
+$p = 1.1 \times 10^{-8}$), and both the early-half and late-half
+per-image consistency curves closely tracked full-session consistency
+($r = 0.985$ and $r = 0.984$ respectively), showing that image rankings
+are stable across trial halves; the small absolute attenuation
+late in the session is consistent with non-selective neural fatigue
+rather than any consistency-relevant adaptation
+(Supp.~Fig.~\ref{fig:Sadapt}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/figS5_adaptation_control.png}
+  \caption{\textbf{Adaptation control, extended.}
+  \textbf{(A)} Distribution of per-image (early $-$ late) consistency
+  differences (mean $= +0.015$; one-sample $t$-test $p = 1.1 \times
+  10^{-8}$). Positive mean indicates slight attenuation in the second
+  half, opposite to what a shared-adaptation confound would produce.
+  \textbf{(B)} Early-half per-image consistency vs.\ full-session
+  consistency ($r = 0.985$, $p = 2.6 \times 10^{-90}$).
+  \textbf{(C)} Late-half per-image consistency vs.\ full-session
+  consistency ($r = 0.984$, $p = 2.4 \times 10^{-88}$).}
+  \label{fig:Sadapt}
+\end{figure}
+\FloatBarrier
+
+\textbf{Extended Data 1.} Analysis code (\texttt{code\_snapshot.zip}).
+Python scripts and Jupyter notebooks implementing the full analysis
+pipeline described in Methods: data loading and quality control via
+AllenSDK, response matrix construction, within-mouse reliability,
+cross-mouse RSA and the sliding-window temporal analysis,
+\new{shared dimensionality}, waveform-based FSU/RSU classification
+and \new{matched-subpopulation} consistency, optotagging classification, grating and cross-area
+analyses, and figure generation for all main and supplementary figures.
+A \texttt{requirements.txt} file lists package versions. Code is
+provided as Extended Data for review and is also deposited at the
+repository given in the Code Accessibility statement (Methods).
+\FloatBarrier
+
+% ── References ────────────────────────────────────────────────────────────────
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
