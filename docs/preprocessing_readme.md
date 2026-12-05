@@ -165,12 +165,12 @@ reliability for static gratings. Row order matches
 ### `cnn_embeddings.npz`
 
 ResNet50 (`IMAGENET1K_V2`) embeddings for all 118 natural-scene images.
-Global average pooled per convolutional block.
+Global average pooled per convolutional block. Not used by the current analysis notebooks.
 
 | Key | Shape | Description |
 |---|---|---|
 | `layer1` | `(118, 256)` | ResNet50 layer1 |
-| `layer2` | `(118, 512)` | ResNet50 layer2 — primary CNN predictor in Part 2 |
+| `layer2` | `(118, 512)` | ResNet50 layer2 |
 | `layer3` | `(118, 1024)` | ResNet50 layer3 |
 | `layer4` | `(118, 2048)` | ResNet50 layer4 |
 | `final` | `(118, 1000)` | Classification logits |
@@ -182,7 +182,7 @@ Row order is image index 0–117, matching tensor axis 0.
 ### `image_templates.npy`
 
 **Shape:** `(118, 256, 256)` uint8. Downsampled natural-scene images for
-gallery figures (Parts 1, 4). Not used for any quantitative analysis.
+display. Not used by the current analysis notebooks.
 
 ---
 

@@ -25,7 +25,6 @@ src/
 │   requirements.txt           ← pip-installable dependencies
 │
 │   part1_data_and_consistency.ipynb
-│   part2_image_predictors.ipynb
 │   part3_temporal_profile.ipynb
 │   part4_representational_geometry.ipynb
 │   part5_cell_type_dissociation.ipynb
@@ -33,7 +32,7 @@ src/
 │   part8_gratings_vs_natural_scenes.ipynb
 │   part9_cross_area_hierarchy.ipynb
 │
-│   part1_outputs.npz          ← written by Part 1, read by Parts 2, 7, 8, 9
+│   part1_outputs.npz          ← written by Part 1, read by Parts 7, 8, 9
 │   part3_outputs.npz          ← written by Part 3, read by Parts 4, 5, 8, 9
 │
 figures/                       ← all figure PNGs saved here (auto-created)
@@ -61,12 +60,11 @@ See `docs\preprocessing_readme.md` for full documentation.
 
 | Notebook | Main figure | Supplementary | Key inputs | Outputs saved |
 |---|---|---|---|---|
-| **Part 1** — Data Quality & Core Consistency | Fig. 1 | S2 | `responses.h5` (trial_level), `image_templates.npy` | `part1_outputs.npz` |
-| **Part 2** — Image-Level Predictors | — | S1, S3 | `part1_outputs.npz`, `cnn_embeddings.npz` | — |
-| **Part 3** — Temporal Profile | Fig. 2 | S4, S5, S6 | `responses.h5` (VISp tensors) | `part3_outputs.npz` |
-| **Part 4** — Representational Geometry | Fig. 3 | S7 | `responses.h5`, `part3_outputs.npz` | — |
+| **Part 1** — Data Quality & Core Consistency | Fig. 1 | — | `responses.h5` (trial_level) | `part1_outputs.npz` |
+| **Part 3** — Temporal Profile | Fig. 2 | S1, S2, S3 | `responses.h5` (VISp tensors) | `part3_outputs.npz` |
+| **Part 4** — Representational Geometry | Fig. 3 | S4 | `responses.h5`, `part3_outputs.npz` | — |
 | **Part 5** — Cell-Type Dissociation | Fig. 4 | — | `responses.h5`, `units_meta.parquet`, `part3_outputs.npz` | — |
-| **Part 7** — Controls | Fig. 5 | S8 | `responses.h5` (trial_level), `behavioral_state.parquet`, `part1_outputs.npz` | — |
+| **Part 7** — Controls | Fig. 5 | S5 | `responses.h5` (trial_level), `behavioral_state.parquet`, `part1_outputs.npz` | — |
 | **Part 8** — Gratings vs. Natural Scenes | Fig. 6 | — | `responses.h5` (gratings), `noise_ceiling_gratings_VISp.npy`, `part3_outputs.npz`, `part1_outputs.npz` | — |
 | **Part 9** — Cross-Area Hierarchy | Fig. 7 | — | `responses.h5` (all areas), `part1_outputs.npz`, `part3_outputs.npz` | — |
 

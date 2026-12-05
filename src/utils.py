@@ -8,7 +8,6 @@ Import at the top of every part-notebook:
         compute_similarity_matrices, per_image_consistency,
         rdm_split_half_ceiling, cluster_bootstrap_ci, apply_plot_style,
         ts_ratio, print_figure_data,
-        circular_shift_pvalue, circular_shift_partial_pvalue,
     )
 
 setup_archive() must be called before window_response(); it sets the
@@ -496,107 +495,6 @@ def jackknife_se(values) -> float:
 
 
 # ---------------------------------------------------------------------------
-# Across-window correlation testing (autocorrelation-robust)
-# ---------------------------------------------------------------------------
-
-def circular_shift_pvalue(x, y, n_perm: int = 5000, seed: int = 42, corr_fn=None):
-    """
-    Autocorrelation-robust p-value for a correlation between two time series.
-
-    Sliding-window statistics (e.g. consistency) computed from overlapping
-    windows are themselves autocorrelated, so the standard Spearman/Pearson
-    p-value (which assumes independent observations) understates the true
-    p-value. This builds a null distribution by circularly shifting `y`
-    relative to `x` by every possible lag-preserving roll, which destroys the
-    x-y alignment while leaving each series' own autocorrelation structure
-    intact.
-
-    Parameters
-    ----------
-    x, y    : 1-D arrays of equal length (paired observations across windows)
-    n_perm  : number of circular shifts to draw (sampled with replacement
-              from the n-1 non-trivial shifts if n_perm < n - 1, else all
-              n - 1 shifts are used)
-    seed    : random seed
-    corr_fn : callable(x, y) -> (r, p); defaults to scipy's spearmanr
-
-    Returns
-    -------
-    r_obs, p_corrected : observed correlation and the circular-shift p-value
-    """
-    from scipy.stats import spearmanr
-
-    if corr_fn is None:
-        corr_fn = lambda a, b: spearmanr(a, b)
-
-    x = np.asarray(x)
-    y = np.asarray(y)
-    n = len(x)
-    r_obs, _ = corr_fn(x, y)
-
-    shifts = np.arange(1, n)
-    if n_perm < len(shifts):
-        rng    = np.random.default_rng(seed)
-        shifts = rng.choice(shifts, size=n_perm, replace=False)
-
-    null_r = np.empty(len(shifts))
-    for i, s in enumerate(shifts):
-        r, _ = corr_fn(x, np.roll(y, s))
-        null_r[i] = r
-
-    p_corrected = (np.sum(np.abs(null_r) >= np.abs(r_obs)) + 1) / (len(shifts) + 1)
-    return float(r_obs), float(p_corrected)
-
-
-def circular_shift_partial_pvalue(x, y, z, n_perm: int = 5000, seed: int = 42):
-    """
-    Autocorrelation-robust p-value for a Spearman partial correlation
-    r_xy.z between two autocorrelated time series x, y controlling for z.
-
-    Circularly shifts `x` relative to the paired (y, z), which preserves
-    the y-z relationship (e.g. consistency's link to the response envelope)
-    while destroying any genuine x-y alignment beyond what shifted-x still
-    shares with z by chance. Uses the same partial-correlation formula as
-    the observed statistic on every shifted replicate.
-
-    Parameters
-    ----------
-    x, y, z : 1-D arrays of equal length (paired observations across windows)
-    n_perm  : number of circular shifts to draw (see circular_shift_pvalue)
-    seed    : random seed
-
-    Returns
-    -------
-    r_obs, p_corrected : observed partial correlation and its circular-shift p-value
-    """
-    from scipy.stats import spearmanr
-
-    def _partial(a, b, c):
-        r_ab, _ = spearmanr(a, b)
-        r_ac, _ = spearmanr(a, c)
-        r_bc, _ = spearmanr(b, c)
-        return (r_ab - r_ac * r_bc) / np.sqrt((1 - r_ac ** 2) * (1 - r_bc ** 2))
-
-    x = np.asarray(x)
-    y = np.asarray(y)
-    z = np.asarray(z)
-    n = len(x)
-    r_obs = _partial(x, y, z)
-
-    shifts = np.arange(1, n)
-    if n_perm < len(shifts):
-        rng    = np.random.default_rng(seed)
-        shifts = rng.choice(shifts, size=n_perm, replace=False)
-
-    null_r = np.empty(len(shifts))
-    for i, s in enumerate(shifts):
-        null_r[i] = _partial(np.roll(x, s), y, z)
-
-    p_corrected = (np.sum(np.abs(null_r) >= np.abs(r_obs)) + 1) / (len(shifts) + 1)
-    return float(r_obs), float(p_corrected)
-
-
-# ---------------------------------------------------------------------------
 # Plotting helpers
 # ---------------------------------------------------------------------------
 
@@ -667,17 +565,10 @@ def apply_plot_style():
             'CA1':   '#8B5A2B',  # hippocampus
         },
 
-        # --- CNN layer identity (part2, Fig2C/D + FigS2) ---
-        # named COL_* (not CNN_PRIMARY/CNN_SECONDARY) to avoid colliding with
-        # part2's own local variables of that name, which hold ResNet50 layer
-        # *name strings* (e.g. 'layer2', 'final'), not colors.
-        'COL_CNN_PRIMARY':   "#8A6AC8",
-        'COL_CNN_SECONDARY': "#468788",
-
         # --- one-off accents, each a distinct quantity used in exactly one notebook ---
         'COL_DIM':  '#B39DDB',  # dimensionality (part4)
         'COL_REI':  '#661100',  # r_EI parameter (part6)
-        'COL_2ND':  '#9B6A6C',  # 2nd-order RSA (part3 / Fig S8)
+        'COL_2ND':  '#9B6A6C',  # 2nd-order RSA (part3 / Fig S3)
 
         # --- independent subgroup accents (not shared with each other) ---
         'COL_HIGH_FSU_FRAC':   "#59deca",  # high-FSU-fraction sessions (part5C)
