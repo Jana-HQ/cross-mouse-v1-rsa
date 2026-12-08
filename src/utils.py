@@ -77,7 +77,7 @@ def setup_archive(
             zf.extractall(archive_dir)
         print('Extraction complete.')
     else:
-        print(f'Archive already extracted: {archive_dir.resolve()}')
+        print(f'Archive already extracted: {archive_dir.as_posix()}')
 
     figures_dir.mkdir(parents=True, exist_ok=True)
     outputs_dir.mkdir(parents=True, exist_ok=True)
@@ -981,3 +981,35 @@ def ts_ratio(
     sus      = c[sus_mask].mean() if sus_mask.sum() > 0 else np.nan
 
     return peak / (sus + 1e-8), peak, sus
+
+
+def save_figure(path, width_cm=17.6, tiff_dpi=300, **savefig_kwargs):
+    """
+    Save the current figure twice from one run: the PNG at `path`, and a
+    submission TIFF (width_cm wide at tiff_dpi) in a 'tiff' folder beside it.
+    """
+    from io import BytesIO
+    import matplotlib.pyplot as plt
+    from PIL import Image
+
+    path = Path(path)
+    fig = plt.gcf()
+    fig.savefig(path, **savefig_kwargs)
+
+    # render large, then downsample to the exact print width
+    buf = BytesIO()
+    fig.savefig(buf, format='png', dpi=600, bbox_inches='tight', facecolor='white')
+    buf.seek(0)
+    im = Image.open(buf).convert('RGB')
+    width_px = int(width_cm / 2.54 * tiff_dpi)
+    im = im.resize((width_px, round(im.height * width_px / im.width)), Image.LANCZOS)
+    tiff_dir = path.parent / 'tiff'
+    tiff_dir.mkdir(exist_ok=True)
+    im.save(tiff_dir / (path.stem + '.tif'), dpi=(tiff_dpi, tiff_dpi),
+            compression='tiff_lzw')
+
+
+def sci_notation(p):
+    """Format a p-value for figure text as mathtext, e.g. 6.1 x 10^-66."""
+    mant, exp = f'{p:.1e}'.split('e')
+    return rf'${mant} \times 10^{{{int(exp)}}}$'
